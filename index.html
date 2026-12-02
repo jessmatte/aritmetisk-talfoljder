@@ -1,0 +1,3522 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talföljder &amp; Mönster</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-header: #ffffff;
+      --border-color: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-indigo: #4f46e5;
+      --accent-indigo-bg: #eef2ff;
+      --accent-indigo-border: #c7d2fe;
+      --accent-amber: #d97706;
+      --accent-amber-bg: #fffbeb;
+      --accent-amber-border: #fcd34d;
+      --accent-emerald: #059669;
+      --accent-emerald-bg: #ecfdf5;
+      --accent-emerald-border: #6ee7b7;
+      --accent-rose: #e11d48;
+      --accent-rose-bg: #fff1f2;
+      --accent-rose-border: #fda4af;
+      --svg-teal: #0d9488;
+      --svg-teal-fill: #ccfbf1;
+      --svg-amber: #d97706;
+      --svg-amber-fill: #fef3c7;
+      --svg-amber-stroke: #f59e0b;
+      --svg-const: #6366f1;
+      --svg-const-fill: #e0e7ff;
+      --svg-label: #1e293b;
+    }
+
+    html.dark {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-subtle: #0f172a;
+      --bg-header: #1e293b;
+      --border-color: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-secondary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-indigo: #818cf8;
+      --accent-indigo-bg: rgba(99, 102, 241, 0.18);
+      --accent-indigo-border: rgba(129, 140, 248, 0.4);
+      --accent-amber: #fbbf24;
+      --accent-amber-bg: rgba(245, 158, 11, 0.16);
+      --accent-amber-border: rgba(251, 191, 36, 0.4);
+      --accent-emerald: #34d399;
+      --accent-emerald-bg: rgba(16, 185, 129, 0.16);
+      --accent-emerald-border: rgba(52, 211, 153, 0.4);
+      --accent-rose: #fb7185;
+      --accent-rose-bg: rgba(244, 63, 94, 0.16);
+      --accent-rose-border: rgba(251, 113, 133, 0.4);
+      --svg-teal: #2dd4bf;
+      --svg-teal-fill: rgba(45, 212, 191, 0.22);
+      --svg-amber: #fbbf24;
+      --svg-amber-fill: rgba(251, 191, 36, 0.24);
+      --svg-amber-stroke: #fbbf24;
+      --svg-const: #a5b4fc;
+      --svg-const-fill: rgba(129, 140, 248, 0.24);
+      --svg-label: #f1f5f9;
+    }
+
+    html {
+      font-size: 18px;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+
+    .math-input {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+      border-radius: 0.5rem;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .math-input:focus {
+      outline: none;
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+    .math-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background-color: var(--bg-subtle);
+    }
+    .math-input.input-ok {
+      border-color: var(--accent-emerald);
+      background-color: var(--accent-emerald-bg);
+    }
+    .math-input.input-err {
+      border-color: var(--accent-rose);
+      background-color: var(--accent-rose-bg);
+    }
+
+    .fig-group {
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fig-hidden {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+      pointer-events: none;
+    }
+    .fig-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes pulseAmber {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65);
+        border-color: #f59e0b;
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+        border-color: #d97706;
+      }
+    }
+    .pulse-amber {
+      animation: pulseAmber 1.1s ease-in-out 3;
+    }
+
+    .workspace-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .workspace-scroll::-webkit-scrollbar-thumb {
+      background-color: var(--border-strong);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- SINGLE-ROW COMPACT HEADER (48px) -->
+  <header
+    class="h-[48px] px-3 border-b flex items-center justify-between gap-2 shrink-0 relative z-30"
+    style="background-color: var(--bg-header); border-color: var(--border-color);"
+  >
+    <!-- Left: App Title -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div
+        class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-[16px] text-white bg-indigo-600 shadow-sm"
+        aria-hidden="true"
+      >
+        +d
+      </div>
+      <span class="font-bold text-[18px] tracking-tight whitespace-nowrap">Talföljder &amp; Mönster</span>
+    </div>
+
+    <!-- Center: Navigation Tabs (Modell + Phases 1..4) -->
+    <nav id="phaseNav" class="flex items-center gap-1 overflow-x-auto py-0.5" aria-label="Faser"></nav>
+
+    <!-- Right: Left-Sidebar Reference Toggle & Dark/Light Mode Toggle -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button
+        id="refToggleBtn"
+        type="button"
+        class="px-2.5 py-1 rounded-lg border text-[15px] font-semibold flex items-center gap-1.5 transition hover:opacity-90"
+        style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-main);"
+        aria-expanded="false"
+        aria-controls="leftRefSidebar"
+      >
+        <span>Tabell</span>
+      </button>
+
+      <button
+        id="themeToggleBtn"
+        type="button"
+        class="px-2.5 py-1 rounded-lg border text-[15px] font-semibold transition hover:opacity-90 whitespace-nowrap"
+        style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-main);"
+      >
+        Mörkt läge
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT CONTAINER (Zero outer scroll, Left Docked Reference + Workspace Card) -->
+  <main class="flex-1 min-h-0 flex items-stretch justify-center gap-2.5 p-2.5 overflow-hidden">
+    <!-- LEFT-SIDE DOCKED MULTIPLICATION TABLE & FORMULA GUIDE -->
+    <aside
+      id="leftRefSidebar"
+      class="hidden w-[360px] shrink-0 h-full rounded-2xl border shadow-sm p-3 flex flex-col justify-between overflow-y-auto workspace-scroll"
+      style="background-color: var(--bg-card); border-color: var(--border-strong);"
+      aria-label="Multiplikationstabell och formelguide"
+    >
+      <div class="flex items-center justify-between pb-1.5 border-b" style="border-color: var(--border-color);">
+        <span class="font-bold text-[17px]">Tabell &amp; Formelguide</span>
+        <button
+          id="refCloseBtn"
+          type="button"
+          class="px-2 py-0.5 rounded-lg text-[14px] font-bold border"
+          style="border-color: var(--border-color); color: var(--text-muted);"
+        >
+          Dölj ✕
+        </button>
+      </div>
+
+      <!-- Interactive 1-10 Multiplikationstabell with Hover Crosshairs -->
+      <div class="my-1.5">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-bold text-[15px]">Multiplikationstabell</span>
+          <span id="multReadout" class="text-[14px] font-bold" style="color: var(--accent-indigo);">Peka på en ruta</span>
+        </div>
+        <div id="multGrid" class="grid grid-cols-11 gap-0.5 text-center select-none text-[14px]"></div>
+      </div>
+
+      <!-- Compact Stacked Word-Over-Formula Guide -->
+      <div class="p-2.5 rounded-xl border" style="background-color: var(--accent-indigo-bg); border-color: var(--accent-indigo-border);">
+        <div class="text-[14px] font-bold mb-1" style="color: var(--accent-indigo);">Ord översatt till formel</div>
+        <div class="grid grid-cols-7 gap-0.5 text-center items-center rounded-lg p-1.5 border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="text-[14px] font-semibold" style="color: var(--text-muted);">Talet</div>
+          <div class="text-[14px] font-semibold" style="color: var(--text-muted);">=</div>
+          <div class="text-[14px] font-semibold" style="color: var(--accent-amber);">skillnad</div>
+          <div class="text-[14px] font-semibold" style="color: var(--text-muted);">·</div>
+          <div class="text-[14px] font-semibold" style="color: var(--text-muted);">figur</div>
+          <div class="text-[14px] font-semibold" style="color: var(--text-muted);">+</div>
+          <div class="text-[14px] font-semibold" style="color: var(--accent-indigo);">just.</div>
+
+          <div class="text-[18px] font-extrabold">y</div>
+          <div class="text-[18px] font-extrabold">=</div>
+          <div class="text-[18px] font-extrabold" style="color: var(--accent-amber);">3</div>
+          <div class="text-[18px] font-extrabold">·</div>
+          <div class="text-[18px] font-extrabold">n</div>
+          <div class="text-[18px] font-extrabold">+</div>
+          <div class="text-[18px] font-extrabold" style="color: var(--accent-indigo);">1</div>
+        </div>
+        <div class="text-[14px] mt-1.5 leading-snug" style="color: var(--text-secondary);">
+          <strong>n</strong> = figurnummer / talets plats<br />
+          <strong>y</strong> eller <strong>a</strong> = talet / antalet i figuren
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE CARD -->
+    <div
+      id="appMount"
+      class="flex-1 min-w-0 max-w-[1200px] h-full rounded-2xl border shadow-sm flex flex-col overflow-hidden"
+      style="background-color: var(--bg-card); border-color: var(--border-color);"
+    ></div>
+  </main>
+
+  <!-- SCREEN LOCK MODAL (>3 consecutive mistakes -> 02:00 countdown) -->
+  <div
+    id="lockModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      class="max-w-lg w-full rounded-2xl border p-6 text-center shadow-2xl"
+      style="background-color: var(--bg-card); border-color: var(--border-strong);"
+    >
+      <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-500 flex items-center justify-center mx-auto mb-3 text-[28px] font-extrabold">
+        ✋
+      </div>
+      <h2 class="text-[24px] font-extrabold mb-2">Paus i 2 minuter</h2>
+      <p class="text-[18px] mb-4 leading-relaxed" style="color: var(--text-secondary);">
+        Du har gjort flera fel i rad. Räck upp handen och be din lärare om hjälp innan du fortsätter!
+      </p>
+      <div
+        id="lockTimerDisplay"
+        class="text-[36px] font-extrabold tracking-wider py-2 px-5 rounded-xl inline-block mb-4 border"
+        style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--accent-amber);"
+      >
+        02:00
+      </div>
+      <div>
+        <button
+          id="teacherUnlockBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl border text-[16px] font-semibold transition hover:opacity-90"
+          style="background-color: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-main);"
+        >
+          Lås upp (Lärare)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const MINUS = '\u2212'; // True mathematical minus sign (−)
+      const DOT = '\u00b7';   // Multiplication dot (·)
+      const SUP2 = '\u00b2';  // Superscript 2 (²)
+
+      // =========================================================================
+      // 1. CURRICULUM PHASES & SUBTYPE DECKS
+      // =========================================================================
+      const PHASES = [
+        {
+          id: 0,
+          shortLabel: 'Modell',
+          target: 0,
+          subtypes: []
+        },
+        {
+          id: 1,
+          shortLabel: '1. Begrepp',
+          target: 6,
+          subtypes: ['find_diff', 'next_term', 'var_meaning', 'fill_table']
+        },
+        {
+          id: 2,
+          shortLabel: '2. Skriv formel',
+          target: 8,
+          subtypes: ['squares', 'blocks', 'dots', 'table_seq']
+        },
+        {
+          id: 3,
+          shortLabel: '3. Använd formel',
+          target: 5,
+          subtypes: ['find_term', 'find_fig']
+        },
+        {
+          id: 4,
+          shortLabel: '4. Utmaning',
+          target: 5,
+          subtypes: ['word_multi', 'compare_seq', 'quadratic', 'debug_reason']
+        }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        activePhase: 0,
+        darkMode: false,
+        teacherUnlockedAll: false,
+        refOpen: false,
+        consecutiveMistakes: 0,
+        lockRemainingSec: 0,
+        lockInterval: null,
+        lastCorrectChoiceIdx: -1,
+
+        // Merged Phase 2 Guided <-> Direct state
+        formulaMode: 'guided',       // 'guided' | 'direct'
+        guidedSolvedCount: 0,        // Auto-transitions to 'direct' when reaching 3
+        autoSwitchedNotice: false,
+
+        intro: {
+          patternType: 'squares',
+          skillnad: 3,
+          adj: 1,
+          showAfter: false,
+          highlightN: null
+        },
+
+        progress: {
+          1: { solved: 0, unlocked: true, milestoneShown: false },
+          2: { solved: 0, unlocked: false, milestoneShown: false },
+          3: { solved: 0, unlocked: false, milestoneShown: false },
+          4: { solved: 0, unlocked: false, milestoneShown: false }
+        },
+
+        decks: { 1: [], 2: [], 3: [], 4: [] },
+        lastSubtypes: { 1: [], 2: [], 3: [], 4: [] },
+        recentSignatures: [],
+
+        currentProblem: null,
+        problemSolved: false,
+        problemMistakes: 0,
+        visualVisible: true,
+        visualPoppedByError: false,
+        visualAfter: false,
+        selectedChoiceIdx: null,
+        feedback: null,
+        showMilestoneBanner: false
+      };
+
+      // =========================================================================
+      // 3. FORMATTING & MATH TEXT UTILITIES
+      // =========================================================================
+      function fmtNum(n) {
+        if (n < 0) return MINUS + Math.abs(n);
+        return String(n);
+      }
+
+      function fmtFormulaRhs(skillnad, adj) {
+        const coeffPart = skillnad === 1 ? 'n' : skillnad === -1 ? `${MINUS}n` : `${fmtNum(skillnad)}n`;
+        if (adj === 0) return coeffPart;
+        if (adj > 0) return `${coeffPart} + ${adj}`;
+        return `${coeffPart} ${MINUS} ${Math.abs(adj)}`;
+      }
+
+      function fmtFormula(skillnad, adj, lhs = 'y') {
+        return `${lhs} = ${fmtFormulaRhs(skillnad, adj)}`;
+      }
+
+      function fmtQuadraticRhs(adj) {
+        if (adj === 0) return `n${SUP2}`;
+        if (adj > 0) return `n${SUP2} + ${adj}`;
+        return `n${SUP2} ${MINUS} ${Math.abs(adj)}`;
+      }
+
+      function fmtQuadraticFormula(adj, lhs = 'a') {
+        return `${lhs} = ${fmtQuadraticRhs(adj)}`;
+      }
+
+      function fmtSequence(arr) {
+        return arr.map((x) => fmtNum(x)).join(', ') + ', …';
+      }
+
+      function normalizeRawMath(str) {
+        return String(str || '')
+          .replace(/\u2212|\u2013|\u2014/g, '-')
+          .replace(/[\u00b7\u00d7*]/g, '*')
+          .replace(/\u00b2/g, '^2')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function formatMathSpacing(raw) {
+        let s = String(raw || '').replace(/-/g, MINUS).replace(/\*/g, DOT);
+        s = s.replace(/\s*([=+·\u2212])\s*/g, ' $1 ');
+        s = s.replace(/^\s+/, '');
+        s = s.replace(/(^|[=(])\s*\u2212\s+(\d|[a-zA-ZåäöÅÄÖ])/g, '$1 \u2212$2');
+        s = s.replace(/^\s*\u2212\s+(\d|[a-zA-ZåäöÅÄÖ])/g, '\u2212$1');
+        s = s.replace(/ {2,}/g, ' ');
+        return s;
+      }
+
+      function attachMathAutoSpacing(inputEl) {
+        if (!inputEl || inputEl.dataset.mathSpaced === '1') return;
+        inputEl.dataset.mathSpaced = '1';
+
+        inputEl.addEventListener('input', (e) => {
+          if (e.inputType && e.inputType.startsWith('delete')) return;
+          const oldVal = inputEl.value;
+          const cursor = inputEl.selectionStart || 0;
+          const beforeCursor = oldVal.slice(0, cursor);
+          const formattedFull = formatMathSpacing(oldVal);
+          const formattedBefore = formatMathSpacing(beforeCursor);
+          if (formattedFull !== oldVal) {
+            inputEl.value = formattedFull;
+            const nextPos = Math.min(formattedFull.length, formattedBefore.length);
+            inputEl.setSelectionRange(nextPos, nextPos);
+          }
+        });
+      }
+
+      function insertSymbolAtCursor(inputEl, symbol) {
+        if (!inputEl || inputEl.disabled) return;
+        inputEl.focus();
+        const start = inputEl.selectionStart ?? inputEl.value.length;
+        const end = inputEl.selectionEnd ?? inputEl.value.length;
+        const val = inputEl.value;
+        const nextVal = formatMathSpacing(val.slice(0, start) + symbol + val.slice(end));
+        inputEl.value = nextVal;
+        const pos = nextVal.length;
+        inputEl.setSelectionRange(pos, pos);
+      }
+
+      // =========================================================================
+      // 4. MATH PARSERS & DIAGNOSTIC CHECKERS
+      // =========================================================================
+      function parseNumberInput(raw) {
+        const cleaned = normalizeRawMath(raw).replace(/\s+/g, '').replace(',', '.');
+        if (!cleaned) return { empty: true };
+        if (!/^[+-]?\d+(\.\d+)?$/.test(cleaned)) {
+          return { invalid: true };
+        }
+        return { value: Number(cleaned) };
+      }
+
+      function parseTermValueInput(raw) {
+        const cleaned = normalizeRawMath(raw).replace(/\s+/g, '');
+        if (!cleaned) return { empty: true };
+        if (/^[+-]?\d+$/.test(cleaned)) {
+          return { value: Number(cleaned) };
+        }
+        const m = cleaned.match(/^(?:[yatk]|tal|talet|pris|kostnad)\s*=\s*([+-]?\d+)$/i);
+        if (m) {
+          return { value: Number(m[1]) };
+        }
+        return { invalid: true };
+      }
+
+      function parseFigureNumberInput(raw) {
+        const cleaned = normalizeRawMath(raw).replace(/\s+/g, '');
+        if (!cleaned) return { empty: true };
+        if (/^[+-]?\d+$/.test(cleaned)) {
+          return { value: Number(cleaned) };
+        }
+        const m = cleaned.match(/^(?:n|t|x|figur|figurnummer|timmar)\s*=?\s*([+-]?\d+)$/i);
+        if (m) {
+          return { value: Number(m[1]) };
+        }
+        return { invalid: true };
+      }
+
+      function parseLinearExprInN(rawExpr) {
+        let s = normalizeRawMath(rawExpr).replace(/\s+/g, '');
+        if (!s) return null;
+        s = s.replace(/(\d)\*n/gi, '$1n').replace(/n\*(\d)/gi, '$1n');
+        s = s.replace(/\*/g, '');
+        if (!/^[0-9nN+-]+$/.test(s)) return null;
+
+        const tokens = s.match(/[+-]?[^+-]+/g);
+        if (!tokens) return null;
+
+        let coeff = 0;
+        let constant = 0;
+
+        for (const tok of tokens) {
+          if (/^[+-]?\d*n$/i.test(tok)) {
+            const cPart = tok.slice(0, -1);
+            if (cPart === '' || cPart === '+') coeff += 1;
+            else if (cPart === '-') coeff -= 1;
+            else coeff += Number(cPart);
+          } else if (/^[+-]?\d+$/.test(tok)) {
+            constant += Number(tok);
+          } else {
+            return null;
+          }
+        }
+        return { coeff, constant };
+      }
+
+      function parseQuadraticExprInN(rawExpr) {
+        let s = normalizeRawMath(rawExpr).replace(/\s+/g, '');
+        if (!s) return null;
+        s = s.replace(/n\*n/gi, 'n^2').replace(/nn/gi, 'n^2');
+        s = s.replace(/(\d)\*n\^2/gi, '$1n^2').replace(/\*/g, '');
+        if (!/^[0-9nN^+-]+$/.test(s)) return null;
+
+        const tokens = s.match(/[+-]?[^+-]+/g);
+        if (!tokens) return null;
+
+        let quadCoeff = 0;
+        let linCoeff = 0;
+        let constant = 0;
+
+        for (const tok of tokens) {
+          if (/^[+-]?\d*n\^2$/i.test(tok)) {
+            const cPart = tok.slice(0, -3);
+            if (cPart === '' || cPart === '+') quadCoeff += 1;
+            else if (cPart === '-') quadCoeff -= 1;
+            else quadCoeff += Number(cPart);
+          } else if (/^[+-]?\d*n$/i.test(tok)) {
+            const cPart = tok.slice(0, -1);
+            if (cPart === '' || cPart === '+') linCoeff += 1;
+            else if (cPart === '-') linCoeff -= 1;
+            else linCoeff += Number(cPart);
+          } else if (/^[+-]?\d+$/.test(tok)) {
+            constant += Number(tok);
+          } else {
+            return null;
+          }
+        }
+        return { quadCoeff, linCoeff, constant };
+      }
+
+      function diagnoseFormulaAnswer(rawInput, expectedSkillnad, expectedAdj, expectedVar = 'y') {
+        const trimmed = normalizeRawMath(rawInput);
+        if (!trimmed) {
+          return { ok: false, layer: 'missing', msg: 'Skriv en formel i rutan innan du rättar.' };
+        }
+
+        let rhs = trimmed;
+        if (trimmed.includes('=')) {
+          const parts = trimmed.split('=');
+          if (parts.length !== 2) {
+            return { ok: false, layer: 'syntax', msg: 'Använd bara ett likhetstecken (=) i formeln.' };
+          }
+          const lhs = parts[0].replace(/\s+/g, '');
+          rhs = parts[1].trim();
+          if (!/^(?:y|a|k|T|S|Tal|Talet|Antal)$/i.test(lhs)) {
+            return {
+              ok: false,
+              layer: 'notation',
+              msg: `Börja formeln med ${expectedVar} = (till exempel ${fmtFormula(expectedSkillnad, expectedAdj, expectedVar)}).`
+            };
+          }
+        }
+
+        if (!/n/i.test(rhs)) {
+          return {
+            ok: false,
+            layer: 'variable',
+            msg: 'Formeln måste innehålla figurnumret n.'
+          };
+        }
+
+        const parsed = parseLinearExprInN(rhs);
+        if (!parsed) {
+          return {
+            ok: false,
+            layer: 'syntax',
+            msg: `Skriv formeln som ${expectedVar} = skillnad · n + justering, till exempel ${expectedVar} = 3n + 1.`
+          };
+        }
+
+        const { coeff, constant } = parsed;
+        const fig1Val = expectedSkillnad + expectedAdj;
+
+        if (coeff === expectedSkillnad && constant === expectedAdj) {
+          return { ok: true };
+        }
+
+        if (coeff === fig1Val && constant === expectedSkillnad) {
+          return {
+            ok: false,
+            layer: 'concept',
+            msg: `Du har bytt plats på skillnaden (${fmtNum(expectedSkillnad)}) och Figur 1 (${fmtNum(fig1Val)}). Skillnaden multipliceras med n.`
+          };
+        }
+
+        if (coeff !== expectedSkillnad) {
+          return {
+            ok: false,
+            layer: 'concept',
+            msg: 'Kontrollera talet framför n. Hur mycket ändras värdet mellan varje figur?'
+          };
+        }
+
+        if (constant === fig1Val && expectedAdj !== fig1Val) {
+          return {
+            ok: false,
+            layer: 'concept',
+            msg: `Om du sätter in n = 1 i din formel blir svaret ${fmtNum(coeff + constant)}, men Figur 1 ska vara ${fmtNum(fig1Val)}. Justera sista termen.`
+          };
+        }
+
+        return {
+          ok: false,
+          layer: 'arithmetic',
+          msg: `Skillnaden framför n stämmer, men justeringen gör att n = 1 inte ger ${fmtNum(fig1Val)}. Prova att räkna ut ${expectedVar} när n = 1.`
+        };
+      }
+
+      function diagnoseQuadraticFormula(rawInput, expectedAdj, expectedVar = 'a') {
+        const trimmed = normalizeRawMath(rawInput);
+        if (!trimmed) {
+          return { ok: false, layer: 'missing', msg: 'Skriv en formel i rutan innan du rättar.' };
+        }
+        let rhs = trimmed;
+        if (trimmed.includes('=')) {
+          const parts = trimmed.split('=');
+          if (parts.length !== 2) {
+            return { ok: false, layer: 'syntax', msg: 'Använd bara ett likhetstecken (=) i formeln.' };
+          }
+          rhs = parts[1].trim();
+        }
+        const parsed = parseQuadraticExprInN(rhs);
+        if (!parsed) {
+          return {
+            ok: false,
+            layer: 'syntax',
+            msg: `Skriv formeln med n${SUP2}, till exempel ${fmtQuadraticFormula(expectedAdj, expectedVar)}.`
+          };
+        }
+        if (parsed.quadCoeff === 1 && parsed.linCoeff === 0 && parsed.constant === expectedAdj) {
+          return { ok: true };
+        }
+        if (parsed.quadCoeff === 0) {
+          return {
+            ok: false,
+            layer: 'concept',
+            msg: `Detta mönster växer som en kvadrat (n${SUP2}), inte linjärt med bara n.`
+          };
+        }
+        return {
+          ok: false,
+          layer: 'arithmetic',
+          msg: `Kontrollera antalet extra rutor utöver n${SUP2}-kvadraten (n = 1 ska ge ${1 + expectedAdj}).`
+        };
+      }
+
+      // =========================================================================
+      // 5. SIMPLE, DISCONNECTED SVG VISUAL ENGINE (LINEAR + QUADRATIC)
+      // =========================================================================
+      const PATTERN_TYPES = [
+        { id: 'squares', label: 'Tändstickskvadrater' },
+        { id: 'blocks', label: 'Byggklossar' },
+        { id: 'dots', label: 'Prickmönster' }
+      ];
+
+      function drawSingleMatchstick(x1, y1, x2, y2, color) {
+        return `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                stroke="${color}" stroke-width="4" stroke-linecap="round" />
+          <circle cx="${x1}" cy="${y1}" r="2.2" fill="#ea580c" />
+        `;
+      }
+
+      function renderSingleFigureContent(patternType, adj, skillnad, n) {
+        const isStep4 = n === 4;
+
+        if (patternType === 'squares') {
+          const size = 21;
+          const gap = 9;
+          const stepW = size + gap;
+          const totalW = n * size + (n - 1) * gap;
+          const startX = -totalW / 2;
+          const yTop = -size / 2;
+          const yBot = size / 2;
+          let g = '';
+
+          if (skillnad === 4 && adj === -1) {
+            for (let k = 0; k < n; k++) {
+              const x0 = startX + k * stepW;
+              const x1 = x0 + size;
+              const isNewest = isStep4 && k === n - 1;
+              const col = isNewest ? 'var(--svg-amber-stroke)' : 'var(--svg-teal)';
+
+              g += drawSingleMatchstick(x0, yTop + 3, x0, yBot - 3, col);
+              g += drawSingleMatchstick(x0 + 3, yTop, x1 - 3, yTop, col);
+              g += drawSingleMatchstick(x0 + 3, yBot, x1 - 3, yBot, col);
+              if (k < n - 1) {
+                g += drawSingleMatchstick(x1, yTop + 3, x1, yBot - 3, col);
+              }
+            }
+            return g;
+          }
+
+          const leftOffset = adj >= 2 ? 14 : 9;
+          const shiftedStartX = startX + leftOffset / 2;
+
+          g += drawSingleMatchstick(shiftedStartX - 8, yTop + 3, shiftedStartX - 8, yBot - 3, 'var(--svg-const)');
+          if (adj >= 2) {
+            g += drawSingleMatchstick(shiftedStartX - 15, yTop + 3, shiftedStartX - 15, yBot - 3, 'var(--svg-const)');
+          }
+
+          for (let k = 0; k < n; k++) {
+            const x0 = shiftedStartX + k * stepW;
+            const x1 = x0 + size;
+            const isNewest = isStep4 && k === n - 1;
+            const col = isNewest ? 'var(--svg-amber-stroke)' : 'var(--svg-teal)';
+
+            g += drawSingleMatchstick(x0 + 2, yTop, x1 - 3, yTop, col);
+            g += drawSingleMatchstick(x1, yTop + 3, x1, yBot - 3, col);
+            g += drawSingleMatchstick(x0 + 2, yBot, x1 - 3, yBot, col);
+          }
+          return g;
+        }
+
+        if (patternType === 'blocks') {
+          const stepCols = Math.max(1, Math.min(4, skillnad));
+          const sz = 16;
+          const gap = 3.5;
+          const extra = adj > 0 ? adj : 0;
+          const deficit = adj < 0 ? Math.abs(adj) : 0;
+
+          const totalRows = n + (extra > 0 ? 1 : 0);
+          const totalH = totalRows * sz + (totalRows - 1) * gap;
+          const baseBottomY = totalH / 2;
+          let g = '';
+
+          for (let row = 0; row < n; row++) {
+            const isTopStepRow = row === n - 1;
+            const colsInThisRow = isTopStepRow && deficit > 0 ? Math.max(1, stepCols - deficit) : stepCols;
+            const isNewest = isStep4 && isTopStepRow;
+            const fill = isNewest ? 'var(--svg-amber-fill)' : 'var(--svg-teal-fill)';
+            const stroke = isNewest ? 'var(--svg-amber-stroke)' : 'var(--svg-teal)';
+            const fullRowW = stepCols * sz + (stepCols - 1) * gap;
+            const startX = -fullRowW / 2;
+            const y = baseBottomY - (row + 1) * sz - row * gap;
+
+            for (let col = 0; col < colsInThisRow; col++) {
+              const x = startX + col * (sz + gap);
+              g += `<rect x="${x}" y="${y}" width="${sz}" height="${sz}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+            }
+          }
+
+          if (extra > 0) {
+            const topW = extra * sz + (extra - 1) * gap;
+            const startX = -topW / 2;
+            const y = baseBottomY - (n + 1) * sz - n * gap;
+            for (let col = 0; col < extra; col++) {
+              const x = startX + col * (sz + gap);
+              g += `<rect x="${x}" y="${y}" width="${sz}" height="${sz}" rx="3" fill="var(--svg-const-fill)" stroke="var(--svg-const)" stroke-width="2" />`;
+            }
+          }
+          return g;
+        }
+
+        if (patternType === 'quadratic_grid') {
+          // n x n square grid + `adj` extra constant blocks on top
+          const sz = 16;
+          const gap = 3.5;
+          const extra = Math.max(0, adj);
+          const totalRows = n + (extra > 0 ? 1 : 0);
+          const totalH = totalRows * sz + (totalRows - 1) * gap;
+          const baseBottomY = totalH / 2;
+          const gridW = n * sz + (n - 1) * gap;
+          const gridStartX = -gridW / 2;
+          let g = '';
+
+          for (let r = 0; r < n; r++) {
+            const y = baseBottomY - (r + 1) * sz - r * gap;
+            for (let c = 0; c < n; c++) {
+              const x = gridStartX + c * (sz + gap);
+              g += `<rect x="${x}" y="${y}" width="${sz}" height="${sz}" rx="3" fill="var(--svg-teal-fill)" stroke="var(--svg-teal)" stroke-width="2" />`;
+            }
+          }
+
+          if (extra > 0) {
+            const topW = extra * sz + (extra - 1) * gap;
+            const topStartX = -topW / 2;
+            const yTop = baseBottomY - (n + 1) * sz - n * gap;
+            for (let c = 0; c < extra; c++) {
+              const x = topStartX + c * (sz + gap);
+              g += `<rect x="${x}" y="${yTop}" width="${sz}" height="${sz}" rx="3" fill="var(--svg-const-fill)" stroke="var(--svg-const)" stroke-width="2" />`;
+            }
+          }
+          return g;
+        }
+
+        // 'dots'
+        const stepRows = Math.max(1, Math.min(4, skillnad));
+        const extraDots = adj > 0 ? adj : 0;
+        const deficitDots = adj < 0 ? Math.abs(adj) : 0;
+        const r = 6.5;
+        const sp = 18;
+        const totalCols = n + (extraDots > 0 ? 1 : 0);
+        const startX = -((totalCols - 1) * sp) / 2;
+        const startY = -((stepRows - 1) * sp) / 2;
+        let g = '';
+        let colIdx = 0;
+
+        if (extraDots > 0) {
+          const cx = startX;
+          const extraStartY = -((extraDots - 1) * sp) / 2;
+          for (let row = 0; row < extraDots; row++) {
+            const cy = extraStartY + row * sp;
+            g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--svg-const-fill)" stroke="var(--svg-const)" stroke-width="2.2" />`;
+          }
+          colIdx = 1;
+        }
+
+        for (let k = 0; k < n; k++) {
+          const cx = startX + (colIdx + k) * sp;
+          const isLastCol = k === n - 1;
+          const rowsInCol = isLastCol && deficitDots > 0 ? Math.max(1, stepRows - deficitDots) : stepRows;
+          const isNewest = isStep4 && isLastCol;
+          const fill = isNewest ? 'var(--svg-amber-fill)' : 'var(--svg-teal-fill)';
+          const stroke = isNewest ? 'var(--svg-amber-stroke)' : 'var(--svg-teal)';
+          for (let row = 0; row < rowsInCol; row++) {
+            const cy = startY + row * sp;
+            g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />`;
+          }
+        }
+        return g;
+      }
+
+      function buildPatternSVG({ patternType, adj, skillnad, showFig4 = false, highlightN = null }) {
+        const colX = [15, 170, 325, 480];
+        const colW = 145;
+        let svg = '';
+
+        for (let i = 0; i < 4; i++) {
+          const n = i + 1;
+          const x = colX[i];
+          const cx = x + colW / 2;
+          const cy = 92;
+          const isFig4 = n === 4;
+          const visibleClass = !isFig4 || showFig4 ? 'fig-visible' : 'fig-hidden';
+          const isSelected = highlightN === n;
+
+          svg += `
+            <g class="fig-group ${visibleClass}" data-fig="${n}">
+              <rect x="${x}" y="8" width="${colW}" height="170" rx="12"
+                    fill="var(--bg-subtle)"
+                    stroke="${isSelected ? 'var(--accent-indigo)' : 'var(--border-color)'}"
+                    stroke-width="${isSelected ? '2.5' : '1.5'}" />
+              <g transform="translate(${cx}, ${cy})">
+                ${renderSingleFigureContent(patternType, adj, skillnad, n)}
+              </g>
+              <text x="${cx}" y="204" text-anchor="middle" fill="var(--svg-label)"
+                    font-size="15" font-weight="700">Figur ${n}</text>
+            </g>
+          `;
+
+          if (isFig4 && !showFig4) {
+            svg += `
+              <g>
+                <rect x="${x}" y="8" width="${colW}" height="170" rx="12"
+                      fill="none" stroke="var(--border-strong)" stroke-width="1.8" stroke-dasharray="6 5" />
+                <text x="${cx}" y="98" text-anchor="middle" fill="var(--text-muted)"
+                      font-size="16" font-weight="700">Figur 4</text>
+              </g>
+            `;
+          }
+        }
+
+        return `
+          <svg viewBox="0 0 640 220" class="w-full h-full max-h-[225px] select-none" role="img" aria-label="Geometriskt mönster">
+            ${svg}
+          </svg>
+        `;
+      }
+
+      function buildSequenceDiagramSVG({ skillnad, adj, showAfter = false, showDiffArrows = true, customTerms = null }) {
+        const colX = [15, 170, 325, 480];
+        const colW = 145;
+        const terms = customTerms || [1, 2, 3, 4].map((n) => skillnad * n + adj);
+        let svg = '';
+
+        for (let i = 0; i < 4; i++) {
+          const n = i + 1;
+          const x = colX[i];
+          const cx = x + colW / 2;
+          const cy = 108;
+          const isFourth = n === 4;
+          const visible = !isFourth || showAfter;
+
+          if (visible) {
+            svg += `
+              <g class="fig-group fig-visible">
+                <rect x="${x + 14}" y="${cy - 34}" width="${colW - 28}" height="68" rx="14"
+                      fill="var(--bg-subtle)"
+                      stroke="${isFourth ? 'var(--svg-amber-stroke)' : 'var(--svg-teal)'}"
+                      stroke-width="2.2" />
+                <text x="${cx}" y="${cy + 7}" text-anchor="middle" fill="var(--svg-label)" font-size="22" font-weight="800">
+                  ${fmtNum(terms[i])}
+                </text>
+                <text x="${cx}" y="${cy + 60}" text-anchor="middle" fill="var(--text-muted)" font-size="15" font-weight="700">
+                  Figur ${n}
+                </text>
+              </g>
+            `;
+          } else {
+            svg += `
+              <g>
+                <rect x="${x + 14}" y="${cy - 34}" width="${colW - 28}" height="68" rx="14"
+                      fill="none" stroke="var(--border-strong)" stroke-width="1.8" stroke-dasharray="6 5" />
+                <text x="${cx}" y="${cy + 7}" text-anchor="middle" fill="var(--text-muted)" font-size="18" font-weight="700">?</text>
+                <text x="${cx}" y="${cy + 60}" text-anchor="middle" fill="var(--text-muted)" font-size="15" font-weight="700">
+                  Figur ${n}
+                </text>
+              </g>
+            `;
+          }
+
+          if (showDiffArrows && i < 3 && (i < 2 || showAfter)) {
+            const xStart = cx + 32;
+            const nextCx = colX[i + 1] + colW / 2;
+            const xEnd = nextCx - 32;
+            const midX = (xStart + xEnd) / 2;
+            const diffVal = terms[i + 1] - terms[i];
+            const diffText = diffVal >= 0 ? `+${fmtNum(diffVal)}` : fmtNum(diffVal);
+
+            svg += `
+              <g class="fig-group fig-visible">
+                <path d="M ${xStart} ${cy - 38} Q ${midX} ${cy - 70} ${xEnd} ${cy - 38}"
+                      fill="none" stroke="var(--svg-amber-stroke)" stroke-width="2.5" />
+                <polygon points="${xEnd},${cy - 36} ${xEnd - 7},${cy - 44} ${xEnd + 2},${cy - 46}"
+                         fill="var(--svg-amber-stroke)" />
+                <text x="${midX}" y="${cy - 60}" text-anchor="middle" fill="var(--svg-amber)" font-size="15" font-weight="800">
+                  ${diffText}
+                </text>
+              </g>
+            `;
+          }
+        }
+
+        return `
+          <svg viewBox="0 0 640 220" class="w-full h-full max-h-[225px] select-none" role="img" aria-label="Talföljdsdiagram">
+            ${svg}
+          </svg>
+        `;
+      }
+
+      // =========================================================================
+      // 6. VERTICAL X/Y VÄRDETABELL HELPER
+      // =========================================================================
+      function buildVerticalTableHTML({
+        rows,
+        varLetter = 'y',
+        nHeader = 'Tal nr / Figur (n)',
+        valHeader = null,
+        generalizedText = '?',
+        highlightN = null,
+        interactiveRows = false,
+        inputDisabled = false,
+        solved = false
+      }) {
+        const rightHeader = valHeader || `Tal / Antal (${varLetter})`;
+        const bodyRows = rows
+          .map((r) => {
+            const isHi = highlightN === r.n || r.isHighlight;
+            const rowBg = isHi ? 'background-color: var(--accent-indigo-bg);' : '';
+            const cursorCls = interactiveRows ? 'cursor-pointer hover:opacity-90' : '';
+
+            let rightCell = '';
+            if (r.isInput) {
+              rightCell = `
+                <input
+                  id="${r.inputId}"
+                  type="number"
+                  inputmode="numeric"
+                  value=""
+                  autocomplete="off"
+                  ${inputDisabled ? 'disabled' : ''}
+                  class="math-input w-20 h-9 text-center text-[18px] font-bold mx-auto block ${solved ? 'input-ok' : ''}"
+                />
+              `;
+            } else {
+              rightCell = `<span class="font-bold text-[18px]">${fmtNum(r.val)}</span>`;
+            }
+
+            return `
+              <tr data-table-n="${r.n}" class="border-b transition ${cursorCls}" style="border-color: var(--border-color); ${rowBg}">
+                <td class="py-1.5 px-3 text-center font-bold text-[17px] border-r" style="border-color: var(--border-color);">${r.n}</td>
+                <td class="py-1.5 px-3 text-center">${rightCell}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="rounded-xl border overflow-hidden" style="border-color: var(--border-strong); background-color: var(--bg-card);">
+            <table class="w-full text-center border-collapse">
+              <thead>
+                <tr class="border-b text-[15px] font-bold" style="background-color: var(--bg-subtle); border-color: var(--border-color);">
+                  <th class="py-1.5 px-2.5 border-r w-1/2" style="border-color: var(--border-color);">${nHeader}</th>
+                  <th class="py-1.5 px-2.5 w-1/2">${rightHeader}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyRows}
+                <tr style="background-color: var(--accent-indigo-bg);">
+                  <td class="py-1.5 px-3 text-center font-extrabold text-[17px] border-r" style="border-color: var(--border-color); color: var(--accent-indigo);">n</td>
+                  <td class="py-1.5 px-3 text-center font-extrabold text-[17px]" style="color: var(--accent-indigo);">${generalizedText}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 7. BALANCED SUBTYPE DECK & PROGRESSIVE DIFFICULTY GENERATOR
+      // =========================================================================
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function shuffleChoicesDiversified(choiceObjects) {
+        let shuffled = shuffle(choiceObjects);
+        let correctIdx = shuffled.findIndex((c) => c.correct);
+        let guard = 0;
+        while (correctIdx === state.lastCorrectChoiceIdx && guard < 10) {
+          shuffled = shuffle(choiceObjects);
+          correctIdx = shuffled.findIndex((c) => c.correct);
+          guard++;
+        }
+        state.lastCorrectChoiceIdx = correctIdx;
+        return shuffled;
+      }
+
+      function drawBalancedSubtype(phaseId) {
+        const phase = PHASES.find((p) => p.id === phaseId);
+        const subtypes = phase.subtypes;
+        if (state.decks[phaseId].length === 0) {
+          const fresh = [];
+          subtypes.forEach((st) => {
+            fresh.push(st, st);
+          });
+          state.decks[phaseId] = shuffle(fresh);
+        }
+
+        const recent = state.lastSubtypes[phaseId];
+        const banned = recent.length >= 2 && recent[0] === recent[1] ? recent[0] : null;
+
+        let idx = state.decks[phaseId].findIndex((st) => st !== banned);
+        if (idx === -1) idx = 0;
+
+        const chosen = state.decks[phaseId].splice(idx, 1)[0];
+        state.lastSubtypes[phaseId] = [chosen, ...recent].slice(0, 2);
+        return chosen;
+      }
+
+      function getSmallVisualParams(preferredPattern = null) {
+        const presets = [
+          { patternType: 'squares', skillnad: 3, adj: 1 },
+          { patternType: 'squares', skillnad: 3, adj: 2 },
+          { patternType: 'blocks', skillnad: 2, adj: 1 },
+          { patternType: 'blocks', skillnad: 2, adj: 2 },
+          { patternType: 'blocks', skillnad: 3, adj: 0 },
+          { patternType: 'blocks', skillnad: 3, adj: 1 },
+          { patternType: 'dots', skillnad: 2, adj: 1 },
+          { patternType: 'dots', skillnad: 2, adj: 3 },
+          { patternType: 'dots', skillnad: 3, adj: 0 },
+          { patternType: 'dots', skillnad: 3, adj: 1 }
+        ];
+        const filtered = preferredPattern ? presets.filter((p) => p.patternType === preferredPattern) : presets;
+        return pickRandom(filtered.length > 0 ? filtered : presets);
+      }
+
+      function getNumericParams(solvedCount, allowNegativeDiff = true, allowNegativeAdj = true) {
+        if (solvedCount < 2) {
+          const skillnad = pickRandom([2, 3, 4]);
+          const adj = allowNegativeAdj ? pickRandom([-1, 0, 1, 2, 3]) : pickRandom([0, 1, 2, 3]);
+          return { skillnad, adj };
+        }
+        if (solvedCount < 4) {
+          const skillnad = pickRandom([3, 4, 5, 6]);
+          const adj = allowNegativeAdj ? pickRandom([-2, -1, 1, 2, 3, 4]) : pickRandom([0, 1, 2, 3, 4]);
+          return { skillnad, adj };
+        }
+        const diffPool = allowNegativeDiff ? [-4, -3, 4, 5, 6, 7] : [4, 5, 6, 7, 8];
+        const skillnad = pickRandom(diffPool);
+        let adj = allowNegativeAdj ? randInt(-3, 5) : randInt(0, 5);
+        if (skillnad < 0) {
+          adj = Math.abs(skillnad) * 5 + randInt(1, 4);
+        }
+        return { skillnad, adj };
+      }
+
+      function generateProblemForPhase(phaseId) {
+        let attempts = 0;
+        let candidate = null;
+
+        while (attempts < 16) {
+          attempts++;
+          const subtype = drawBalancedSubtype(phaseId);
+          const solved = state.progress[phaseId].solved;
+
+          if (phaseId === 1) {
+            candidate = generateFas1Problem(subtype, solved);
+          } else if (phaseId === 2) {
+            candidate = generateMergedFas2Problem(subtype, solved);
+          } else if (phaseId === 3) {
+            candidate = generateFas3Problem(subtype, solved);
+          } else if (phaseId === 4) {
+            candidate = generateFas4CLevelProblem(subtype, solved);
+          }
+
+          if (candidate && !state.recentSignatures.includes(candidate.sig)) {
+            break;
+          }
+        }
+
+        state.recentSignatures = [candidate.sig, ...state.recentSignatures].slice(0, 6);
+        return candidate;
+      }
+
+      /**
+       * FAS 1: Begrepp (6/6)
+       */
+      function generateFas1Problem(subtype, solvedCount) {
+        const vp = getSmallVisualParams();
+        const varLetter = Math.random() < 0.5 ? 'y' : 'a';
+
+        if (subtype === 'find_diff') {
+          const useVisual = solvedCount % 2 === 0;
+          const { skillnad, adj } = useVisual ? vp : getNumericParams(solvedCount, true, true);
+          const terms = [1, 2, 3, 4].map((n) => skillnad * n + adj);
+          const distractors = new Set([skillnad]);
+          distractors.add(terms[0]);
+          distractors.add(skillnad + 1);
+          distractors.add(skillnad === 2 ? 4 : 2);
+          if (skillnad > 0) distractors.add(-skillnad);
+
+          const choices = shuffleChoicesDiversified(
+            Array.from(distractors)
+              .slice(0, 4)
+              .map((val) => ({
+                text: val > 0 ? `+${fmtNum(val)}` : fmtNum(val),
+                correct: val === skillnad
+              }))
+          );
+
+          return {
+            phase: 1,
+            subtype,
+            varLetter,
+            sig: `f1_diff_${useVisual}_${skillnad}_${adj}`,
+            subtypeLabel: 'Begrepp: Bestäm skillnaden',
+            visualMode: useVisual ? 'pattern' : 'sequence',
+            patternType: vp.patternType,
+            adj,
+            skillnad,
+            prompt: useVisual
+              ? 'Hur stor är skillnaden (förändringen) mellan varje figur?'
+              : `Vad är skillnaden mellan talen i talföljden ${fmtSequence(terms.slice(0, 3))}?`,
+            choices,
+            explanation: `Skillnaden är ${fmtNum(terms[1])} ${MINUS} ${fmtNum(terms[0])} = ${fmtNum(skillnad)}.`
+          };
+        }
+
+        if (subtype === 'next_term') {
+          const useVisual = solvedCount % 2 === 1;
+          const { skillnad, adj } = useVisual ? vp : getNumericParams(solvedCount, true, true);
+          const terms = [1, 2, 3, 4].map((n) => skillnad * n + adj);
+          const ans = terms[3];
+          const distractors = new Set([ans]);
+          distractors.add(terms[2] + 1);
+          distractors.add(ans + skillnad);
+          distractors.add(terms[2] + terms[0]);
+          distractors.add(ans - 1);
+
+          const choices = shuffleChoicesDiversified(
+            Array.from(distractors)
+              .slice(0, 4)
+              .map((val) => ({
+                text: fmtNum(val),
+                correct: val === ans
+              }))
+          );
+
+          return {
+            phase: 1,
+            subtype,
+            varLetter,
+            sig: `f1_next_${useVisual}_${skillnad}_${adj}`,
+            subtypeLabel: 'Begrepp: Nästa tal',
+            visualMode: useVisual ? 'pattern' : 'sequence',
+            patternType: vp.patternType,
+            adj,
+            skillnad,
+            prompt: useVisual
+              ? 'Hur många delar består Figur 4 av?'
+              : `Vilket tal kommer härnäst i talföljden: ${fmtSequence(terms.slice(0, 3))}?`,
+            choices,
+            explanation: `Skillnaden är ${fmtNum(skillnad)}. Efter ${fmtNum(terms[2])} kommer ${fmtNum(terms[2])} + (${fmtNum(skillnad)}) = ${fmtNum(ans)}.`
+          };
+        }
+
+        if (subtype === 'var_meaning') {
+          const fStr = fmtFormula(vp.skillnad, vp.adj, 'a');
+          const askAboutN = Math.random() < 0.5;
+
+          if (askAboutN) {
+            return {
+              phase: 1,
+              subtype,
+              varLetter: 'a',
+              sig: `f1_var_n_${vp.patternType}_${vp.skillnad}_${vp.adj}`,
+              subtypeLabel: 'Begrepp: Formelns delar',
+              visualMode: 'pattern',
+              patternType: vp.patternType,
+              adj: vp.adj,
+              skillnad: vp.skillnad,
+              prompt: `Mönstret beskrivs med formeln ${fStr}. Vad står bokstaven n för?`,
+              choices: shuffleChoicesDiversified([
+                { text: 'Figurnumret / talets plats (1, 2, 3, 4 …)', correct: true },
+                { text: 'Skillnaden mellan figurerna', correct: false },
+                { text: 'Det första talet i talföljden', correct: false },
+                { text: 'Antalet delar i Figur 1', correct: false }
+              ]),
+              explanation: 'Bokstaven n står alltid för figurnumret (1, 2, 3, 4 …).'
+            };
+          } else {
+            return {
+              phase: 1,
+              subtype,
+              varLetter: 'a',
+              sig: `f1_var_a_${vp.patternType}_${vp.skillnad}_${vp.adj}`,
+              subtypeLabel: 'Begrepp: Formelns delar',
+              visualMode: 'pattern',
+              patternType: vp.patternType,
+              adj: vp.adj,
+              skillnad: vp.skillnad,
+              prompt: `Mönstret beskrivs med formeln ${fStr}. Vad står bokstaven a för?`,
+              choices: shuffleChoicesDiversified([
+                { text: 'Antalet delar i figuren', correct: true },
+                { text: 'Figurnumret (1, 2, 3 …)', correct: false },
+                { text: 'Skillnaden mellan två figurer', correct: false },
+                { text: 'Hur många figurer som finns totalt', correct: false }
+              ]),
+              explanation: 'Bokstaven a står för antalet delar i den figuren.'
+            };
+          }
+        }
+
+        const terms = [1, 2, 3, 4].map((n) => vp.skillnad * n + vp.adj);
+        const missingNs = Math.random() < 0.5 ? [3, 4] : [2, 4];
+        return {
+          phase: 1,
+          subtype: 'fill_table',
+          varLetter: 'a',
+          sig: `f1_ft_${vp.patternType}_${vp.skillnad}_${vp.adj}_${missingNs.join('')}`,
+          subtypeLabel: 'Begrepp: Värdetabell',
+          visualMode: 'pattern',
+          patternType: vp.patternType,
+          adj: vp.adj,
+          skillnad: vp.skillnad,
+          terms,
+          missingNs,
+          prompt: 'Fyll i de saknade värdena i värdetabellen utifrån mönstret.',
+          explanation: `Skillnaden är ${fmtNum(vp.skillnad)} och Figur 4 har ${fmtNum(terms[3])} delar.`
+        };
+      }
+
+      /**
+       * FAS 2 (MERGED): Skriv formel (8/8)
+       * Supports both 'guided' (4-step scaffold) and 'direct' (clean formula input) simultaneously
+       * on the exact same problem so the student can toggle freely without losing progress!
+       * Ensures adj !== 0 and Math.abs(adj) !== Math.abs(skillnad) so Step 2 and Step 3 never share the same integer.
+       */
+      function generateMergedFas2Problem(subtype, solvedCount) {
+        if (subtype !== 'table_seq') {
+          const visualPresets = [
+            { patternType: 'squares', skillnad: 3, adj: 1 },  // a = 3n + 1 (Step 2: 3, Step 3: + 1)
+            { patternType: 'squares', skillnad: 4, adj: -1 }, // a = 4n − 1 (Step 2: 4, Step 3: − 1)
+            { patternType: 'squares', skillnad: 3, adj: 2 },  // a = 3n + 2 (Step 2: 3, Step 3: + 2)
+            { patternType: 'blocks', skillnad: 3, adj: -1 },  // a = 3n − 1 (Step 2: 3, Step 3: − 1)
+            { patternType: 'blocks', skillnad: 3, adj: -2 },  // a = 3n − 2 (Step 2: 3, Step 3: − 2)
+            { patternType: 'blocks', skillnad: 2, adj: 1 },   // a = 2n + 1 (Step 2: 2, Step 3: + 1)
+            { patternType: 'dots', skillnad: 3, adj: -1 },    // a = 3n − 1 (Step 2: 3, Step 3: − 1)
+            { patternType: 'dots', skillnad: 3, adj: -2 },    // a = 3n − 2 (Step 2: 3, Step 3: − 2)
+            { patternType: 'dots', skillnad: 2, adj: 1 }      // a = 2n + 1 (Step 2: 2, Step 3: + 1)
+          ].filter((item) => item.adj !== 0 && Math.abs(item.adj) !== Math.abs(item.skillnad));
+
+          const matching = visualPresets.filter((item) => item.patternType === subtype);
+          const vp = pickRandom(matching.length > 0 ? matching : visualPresets);
+          const terms = [1, 2, 3, 4].map((n) => vp.skillnad * n + vp.adj);
+
+          return {
+            phase: 2,
+            subtype: vp.patternType,
+            varLetter: 'a',
+            sig: `f2_vis_${vp.patternType}_${vp.skillnad}_${vp.adj}`,
+            subtypeLabel: `Skriv formel: ${PATTERN_TYPES.find((p) => p.id === vp.patternType)?.label || 'Mönster'}`,
+            hasVisual: true,
+            visualMode: 'pattern',
+            patternType: vp.patternType,
+            adj: vp.adj,
+            skillnad: vp.skillnad,
+            terms,
+            blankNs: [1, 2, 3, 4],
+            stepUnlocked: 1,
+            step1Done: false,
+            step2Done: false,
+            step3Done: false,
+            step3Sign: null,
+            guidedPrompt: 'Följ stegen för att ta fram formeln (a = …) för mönstret.',
+            directPrompt: 'Skriv formeln (a = …) för antalet delar i figur n.'
+          };
+        } else {
+          let { skillnad, adj } = getNumericParams(solvedCount, solvedCount >= 5, true);
+          let guard = 0;
+          while ((adj === 0 || Math.abs(adj) === Math.abs(skillnad)) && guard < 20) {
+            const res = getNumericParams(solvedCount, solvedCount >= 5, true);
+            skillnad = res.skillnad;
+            adj = res.adj;
+            guard++;
+          }
+          if (adj === 0 || Math.abs(adj) === Math.abs(skillnad)) {
+            skillnad = 4;
+            adj = -1;
+          }
+          const terms = [1, 2, 3, 4].map((n) => skillnad * n + adj);
+
+          return {
+            phase: 2,
+            subtype: 'table_seq',
+            varLetter: 'y',
+            sig: `f2_tab_${skillnad}_${adj}`,
+            subtypeLabel: 'Skriv formel: Talföljd & Tabell',
+            hasVisual: false,
+            visualMode: 'sequence',
+            adj,
+            skillnad,
+            terms,
+            blankNs: [4],
+            stepUnlocked: 1,
+            step1Done: false,
+            step2Done: false,
+            step3Done: false,
+            step3Sign: null,
+            guidedPrompt: `Talföljden börjar: ${terms.slice(0, 3).map(fmtNum).join(', ')}, …\nFyll i värdetabellen och följ stegen för att skriva formeln (y = …).`,
+            directPrompt: `Skriv formeln (y = …) för talföljden: ${fmtSequence(terms.slice(0, 3))}`
+          };
+        }
+      }
+
+      /**
+       * FAS 3 (formerly Phase 4): Använd formel (8/8)
+       */
+      function generateFas3Problem(subtype, solvedCount) {
+        const { skillnad, adj } = getNumericParams(solvedCount, solvedCount >= 4, true);
+        const varLetter = Math.random() < 0.5 ? 'y' : 'a';
+        const formulaText = fmtFormula(skillnad, adj, varLetter);
+
+        if (subtype === 'find_term') {
+          const targetN = solvedCount < 3 ? randInt(6, 10) : randInt(11, 20);
+          const answer = skillnad * targetN + adj;
+          return {
+            phase: 3,
+            subtype,
+            varLetter,
+            sig: `f3_term_${skillnad}_${adj}_${targetN}`,
+            subtypeLabel: 'Använd formel: Sök tal',
+            visualMode: 'sequence',
+            adj,
+            skillnad,
+            targetN,
+            answer,
+            prompt: `En talföljd följer formeln ${formulaText}.\nVilket tal (${varLetter}) finns på plats n = ${targetN}?`
+          };
+        }
+
+        const targetN = solvedCount < 3 ? randInt(5, 9) : randInt(10, 16);
+        const targetVal = skillnad * targetN + adj;
+        return {
+          phase: 3,
+          subtype: 'find_fig',
+          varLetter,
+          sig: `f3_fig_${skillnad}_${adj}_${targetN}`,
+          subtypeLabel: 'Använd formel: Sök figurnummer',
+          visualMode: 'sequence',
+          adj,
+          skillnad,
+          targetN,
+          targetVal,
+          prompt: `En talföljd följer formeln ${formulaText}.\nVilket figurnummer (n) ger talet ${varLetter} = ${fmtNum(targetVal)}?`
+        };
+      }
+
+      /**
+       * FAS 4: C-nivå (6/6)
+       * Covers all four Matematik 1a C-level problem types:
+       * 1. word_multi: Real-world fixed fee + rate per hour/unit (write formula, evaluate, inverse solve)
+       * 2. compare_seq: Intersection of two linear patterns/sequences
+       * 3. quadratic: Quadratic grid pattern (n² + c) with visual SVG & formula/term task
+       * 4. debug_reason: Student formula error analysis & mathematical reasoning
+       */
+      function generateFas4CLevelProblem(subtype, solvedCount) {
+        if (subtype === 'word_multi') {
+          const scenarios = [
+            {
+              intro: 'En cykeluthyrare tar 120 kr i startavgift och 45 kr per timme (n).',
+              rate: 45,
+              fixed: 120,
+              unit: 'timmar',
+              varName: 'kostnaden (y kr)',
+              targetN: 5,
+              invN: 8
+            },
+            {
+              intro: 'En vattentank innehåller 250 liter från start och fylls på med 35 liter per minut (n).',
+              rate: 35,
+              fixed: 250,
+              unit: 'minuter',
+              varName: 'vattenmängden (y liter)',
+              targetN: 6,
+              invN: 10
+            },
+            {
+              intro: 'En hantverkare tar 400 kr i framkörningsavgift och 350 kr per arbetad timme (n).',
+              rate: 350,
+              fixed: 400,
+              unit: 'timmar',
+              varName: 'totalkostnaden (y kr)',
+              targetN: 4,
+              invN: 6
+            },
+            {
+              intro: 'Ett mobilabonnemang kostar 150 kr i månadsavgift plus 25 kr per extra GB surf (n).',
+              rate: 25,
+              fixed: 150,
+              unit: 'GB',
+              varName: 'månadskostnaden (y kr)',
+              targetN: 6,
+              invN: 9
+            }
+          ];
+          const sc = pickRandom(scenarios);
+          const valAtTargetN = sc.rate * sc.targetN + sc.fixed;
+          const valAtInvN = sc.rate * sc.invN + sc.fixed;
+
+          return {
+            phase: 4,
+            subtype: 'word_multi',
+            varLetter: 'y',
+            sig: `c_word_${sc.rate}_${sc.fixed}_${sc.targetN}`,
+            subtypeLabel: 'Utmaning: Vardagsmodell i flera steg',
+            hasVisual: true,
+            visualMode: 'table_only',
+            skillnad: sc.rate,
+            adj: sc.fixed,
+            tableRows: [1, 2, 3, 4].map((n) => ({ n, val: sc.rate * n + sc.fixed })),
+            nHeader: `Antal ${sc.unit} (n)`,
+            valHeader: 'Värde (y)',
+            targetN: sc.targetN,
+            valAtTargetN,
+            invN: sc.invN,
+            valAtInvN,
+            prompt: `${sc.intro}\nLös alla tre deluppgifter för modellen:`,
+            q1Label: 'a) Skriv formeln för y:',
+            q2Label: `b) Beräkna y när n = ${sc.targetN}:`,
+            q3Label: `c) Vilket n ger y = ${valAtInvN}?`
+          };
+        }
+
+        if (subtype === 'compare_seq') {
+          // Ensure integer intersection n in [3..8]: m1*n + c1 = m2*n + c2 => (m2 - m1)*n = c1 - c2
+          const diffRate = pickRandom([2, 3]);
+          const m1 = pickRandom([2, 3, 4]);
+          const m2 = m1 + diffRate;
+          const meetN = randInt(3, 7);
+          const c2 = randInt(1, 5);
+          const c1 = c2 + diffRate * meetN;
+          const meetVal = m1 * meetN + c1;
+
+          const fA = fmtFormula(m1, c1, 'a');
+          const fB = fmtFormula(m2, c2, 'a');
+
+          return {
+            phase: 4,
+            subtype: 'compare_seq',
+            varLetter: 'a',
+            sig: `c_cmp_${m1}_${c1}_${m2}_${c2}`,
+            subtypeLabel: 'Utmaning: Jämför två mönster',
+            hasVisual: true,
+            visualMode: 'compare_table',
+            skillnad: m1,
+            adj: c1,
+            m1,
+            c1,
+            m2,
+            c2,
+            meetN,
+            meetVal,
+            prompt: `Två tändsticksmönster beskrivs av formlerna:\n• Mönster A: ${fA}\n• Mönster B: ${fB}\n\nFör vilket figurnummer (n) har båda mönstren exakt lika många tändstickor?`
+          };
+        }
+
+        if (subtype === 'quadratic') {
+          const extra = pickRandom([1, 2, 3]);
+          const terms = [1, 2, 3, 4].map((n) => n * n + extra);
+          const fig5Val = 25 + extra;
+
+          return {
+            phase: 4,
+            subtype: 'quadratic',
+            varLetter: 'a',
+            sig: `c_quad_${extra}`,
+            subtypeLabel: 'Utmaning: Kvadratiskt mönster',
+            hasVisual: true,
+            visualMode: 'pattern',
+            patternType: 'quadratic_grid',
+            adj: extra,
+            skillnad: 2,
+            terms,
+            fig5Val,
+            prompt: `Studera rutmönstret (en n × n-kvadrat med ${extra} extra ruta${extra > 1 ? 'r' : ''} överst).\nBestäm antalet rutor i Figur 5 och skriv formeln för a i figur n.`
+          };
+        }
+
+        // 'debug_reason': Student error diagnosis & reasoning
+        const cases = [
+          {
+            seq: [5, 9, 13, 17],
+            skillnad: 4,
+            adj: 1,
+            wrongFormula: 'y = 5n + 4',
+            correctFormula: 'y = 4n + 1',
+            choices: [
+              {
+                text: `Kalle har satt första talet (5) framför n och skillnaden (4) sist. Rätt formel är y = 4n + 1.`,
+                correct: true
+              },
+              {
+                text: `Kalle har glömt minustecknet. Rätt formel är y = 5n ${MINUS} 4.`,
+                correct: false
+              },
+              {
+                text: `Skillnaden är 5, så formeln ska vara y = 5n + 1.`,
+                correct: false
+              },
+              {
+                text: `Kalles formel stämmer redan eftersom 5 + 4 = 9.`,
+                correct: false
+              }
+            ],
+            explanation: 'Skillnaden (+4) ska multipliceras med n, och eftersom 4 · 1 + 1 = 5 blir formeln y = 4n + 1.'
+          },
+          {
+            seq: [2, 5, 8, 11],
+            skillnad: 3,
+            adj: -1,
+            wrongFormula: 'y = 3n + 2',
+            correctFormula: 'y = 3n − 1',
+            choices: [
+              {
+                text: `Om n = 1 ger 3n + 2 värdet 5 istället för 2. Man måste dra bort 1, så y = 3n ${MINUS} 1.`,
+                correct: true
+              },
+              {
+                text: `Skillnaden mellan talen är 2, så formeln ska vara y = 2n + 3.`,
+                correct: false
+              },
+              {
+                text: `Man ska alltid lägga till första talet i talföljden, så y = 3n + 2 stämmer.`,
+                correct: false
+              },
+              {
+                text: `Talföljden ökar med 3, så formeln blir y = 3n + 1.`,
+                correct: false
+              }
+            ],
+            explanation: `För n = 1 ger 3 · 1 = 3. För att nå första talet (2) måste vi subtrahera 1: y = 3n ${MINUS} 1.`
+          },
+          {
+            seq: [7, 12, 17, 22],
+            skillnad: 5,
+            adj: 2,
+            wrongFormula: 'y = 5n + 7',
+            correctFormula: 'y = 5n + 2',
+            choices: [
+              {
+                text: `5 · 1 + 7 blir 12 (som är Figur 2), inte 7. Justeringen ska vara + 2, alltså y = 5n + 2.`,
+                correct: true
+              },
+              {
+                text: `Skillnaden är 7, så formeln ska vara y = 7n + 5.`,
+                correct: false
+              },
+              {
+                text: `Man ska multiplicera 7 med n och dra bort 5: y = 7n ${MINUS} 5.`,
+                correct: false
+              },
+              {
+                text: `Formeln ska vara y = 5n eftersom varje steg ökar med 5.`,
+                correct: false
+              }
+            ],
+            explanation: 'När n = 1 är 5n = 5. För att nå 7 behövs + 2, vilket ger y = 5n + 2.'
+          }
+        ];
+
+        const chosen = pickRandom(cases);
+        return {
+          phase: 4,
+          subtype: 'debug_reason',
+          varLetter: 'y',
+          sig: `c_dbg_${chosen.skillnad}_${chosen.adj}`,
+          subtypeLabel: 'Utmaning: Felsökning & resonemang',
+          hasVisual: true,
+          visualMode: 'sequence',
+          skillnad: chosen.skillnad,
+          adj: chosen.adj,
+          customTerms: chosen.seq,
+          prompt: `Maja påstår att talföljden ${fmtSequence(chosen.seq.slice(0, 3))} beskrivs av formeln ${chosen.wrongFormula}.\nVilket påstående förklarar felet och ger rätt formel?`,
+          choices: shuffleChoicesDiversified(chosen.choices),
+          explanation: chosen.explanation
+        };
+      }
+
+      // =========================================================================
+      // 8. PHASE NAVIGATION & LIFECYCLE
+      // =========================================================================
+      function switchPhase(phaseId) {
+        if (phaseId !== 0 && !state.teacherUnlockedAll && !state.progress[phaseId].unlocked) {
+          return;
+        }
+        state.activePhase = phaseId;
+        state.showMilestoneBanner = false;
+
+        if (phaseId === 0) {
+          renderHeader();
+          renderIntroSandbox();
+          return;
+        }
+
+        loadNewProblem(phaseId);
+      }
+
+      function loadNewProblem(phaseId = state.activePhase) {
+        const prob = generateProblemForPhase(phaseId);
+        state.currentProblem = prob;
+        state.problemSolved = false;
+        state.problemMistakes = 0;
+        state.selectedChoiceIdx = null;
+        state.feedback = null;
+        state.visualPoppedByError = false;
+        state.visualAfter = false;
+        state.showMilestoneBanner = false;
+
+        if (phaseId === 1) {
+          state.visualVisible = true;
+        } else if (phaseId === 2) {
+          // Always show visual/sequence/table panel on the left in Merged Phase 2
+          state.visualVisible = true;
+          if (state.autoSwitchedNotice) {
+            state.feedback = {
+              type: 'info',
+              text: 'Du har klarat 3 guidade uppgifter! Läget har växlat till Direkt (du kan när som helst byta tillbaka till Guidad).'
+            };
+            state.autoSwitchedNotice = false;
+          }
+        } else if (phaseId === 3) {
+          state.visualVisible = false;
+        } else if (phaseId === 4) {
+          state.visualVisible = Boolean(prob.hasVisual);
+        }
+
+        renderHeader();
+        renderWorkspace(true);
+      }
+
+      function registerCorrectAnswer(explanationText = '') {
+        if (state.problemSolved) return;
+        state.problemSolved = true;
+        state.consecutiveMistakes = 0;
+        state.visualAfter = true;
+
+        const pid = state.activePhase;
+        const prog = state.progress[pid];
+        const phaseMeta = PHASES.find((p) => p.id === pid);
+
+        prog.solved += 1;
+
+        // Track guided solves in Merged Phase 2 and auto-switch to 'direct' after 3 guided solves
+        if (pid === 2 && state.formulaMode === 'guided') {
+          state.guidedSolvedCount += 1;
+          if (state.guidedSolvedCount === 3) {
+            state.formulaMode = 'direct';
+            state.autoSwitchedNotice = true;
+          }
+        }
+
+        if (prog.solved >= phaseMeta.target && !prog.milestoneShown) {
+          prog.milestoneShown = true;
+          state.showMilestoneBanner = true;
+          if (state.progress[pid + 1]) {
+            state.progress[pid + 1].unlocked = true;
+          }
+        }
+
+        state.feedback = {
+          type: 'ok',
+          text: explanationText ? `Rätt! ${explanationText}` : 'Rätt svar! Snyggt jobbat.'
+        };
+
+        renderHeader();
+        renderWorkspace(false);
+      }
+
+      function registerWrongAttempt(diagnosticMsg) {
+        state.problemMistakes += 1;
+        state.consecutiveMistakes += 1;
+        state.feedback = { type: 'err', text: diagnosticMsg };
+
+        // Pop open visual/table aid in Phase 3 without clearing inputs
+        if (state.activePhase === 3 && !state.visualPoppedByError) {
+          state.visualVisible = true;
+          state.visualPoppedByError = true;
+        }
+
+        const refBtn = document.getElementById('refToggleBtn');
+        if (refBtn) {
+          refBtn.classList.remove('pulse-amber');
+          void refBtn.offsetWidth;
+          refBtn.classList.add('pulse-amber');
+        }
+
+        if (state.consecutiveMistakes >= 4) {
+          triggerScreenLock();
+        }
+      }
+
+      // =========================================================================
+      // 9. SCREEN LOCK (>3 CONSECUTIVE MISTAKES -> 02:00)
+      // =========================================================================
+      function triggerScreenLock() {
+        state.lockRemainingSec = 120;
+        const modal = document.getElementById('lockModal');
+        modal.classList.remove('hidden');
+        updateLockTimerText();
+
+        if (state.lockInterval) clearInterval(state.lockInterval);
+        state.lockInterval = setInterval(() => {
+          state.lockRemainingSec -= 1;
+          if (state.lockRemainingSec <= 0) {
+            unlockScreenModal();
+          } else {
+            updateLockTimerText();
+          }
+        }, 1000);
+      }
+
+      function updateLockTimerText() {
+        const mins = Math.floor(state.lockRemainingSec / 60);
+        const secs = state.lockRemainingSec % 60;
+        const display = document.getElementById('lockTimerDisplay');
+        if (display) {
+          display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+      }
+
+      function unlockScreenModal() {
+        if (state.lockInterval) {
+          clearInterval(state.lockInterval);
+          state.lockInterval = null;
+        }
+        state.lockRemainingSec = 0;
+        state.consecutiveMistakes = 0;
+        document.getElementById('lockModal').classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 10. HEADER & LEFT MULTIPLICATION TABLE RENDERING
+      // =========================================================================
+      function renderHeader() {
+        const nav = document.getElementById('phaseNav');
+        nav.innerHTML = PHASES.map((p) => {
+          const isActive = state.activePhase === p.id;
+          if (p.id === 0) {
+            return `
+              <button
+                type="button"
+                data-phase="0"
+                class="px-2.5 py-1 rounded-lg text-[15px] font-semibold border transition whitespace-nowrap"
+                style="${
+                  isActive
+                    ? 'background-color: var(--accent-indigo); color: #ffffff; border-color: var(--accent-indigo);'
+                    : 'background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-color);'
+                }"
+              >
+                ${p.shortLabel}
+              </button>
+            `;
+          }
+
+          const prog = state.progress[p.id];
+          const unlocked = state.teacherUnlockedAll || prog.unlocked;
+          const completed = prog.solved >= p.target;
+
+          let icon = '';
+          if (!unlocked) icon = '🔒 ';
+          else if (completed) icon = '✓ ';
+
+          return `
+            <button
+              type="button"
+              data-phase="${p.id}"
+              ${!unlocked ? 'disabled' : ''}
+              class="px-2.5 py-1 rounded-lg text-[15px] font-semibold border flex items-center gap-1.5 transition whitespace-nowrap ${
+                !unlocked ? 'opacity-50 cursor-not-allowed' : ''
+              }"
+              style="${
+                isActive
+                  ? 'background-color: var(--accent-indigo); color: #ffffff; border-color: var(--accent-indigo);'
+                  : completed
+                  ? 'background-color: var(--accent-emerald-bg); color: var(--accent-emerald); border-color: var(--accent-emerald-border);'
+                  : 'background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-color);'
+              }"
+            >
+              <span>${icon}${p.shortLabel}</span>
+            </button>
+          `;
+        }).join('');
+
+        nav.querySelectorAll('button[data-phase]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchPhase(Number(btn.dataset.phase));
+          });
+        });
+      }
+
+      function buildMultiplicationTable() {
+        const grid = document.getElementById('multGrid');
+        const readout = document.getElementById('multReadout');
+        let html = '';
+
+        for (let r = 0; r <= 10; r++) {
+          for (let c = 0; c <= 10; c++) {
+            if (r === 0 && c === 0) {
+              html += `<div class="py-0.5 font-extrabold rounded" style="background-color: var(--bg-subtle); color: var(--text-muted);">${DOT}</div>`;
+            } else if (r === 0) {
+              html += `<div class="py-0.5 font-extrabold rounded" style="background-color: var(--bg-subtle); color: var(--accent-indigo);">${c}</div>`;
+            } else if (c === 0) {
+              html += `<div class="py-0.5 font-extrabold rounded" style="background-color: var(--bg-subtle); color: var(--accent-indigo);">${r}</div>`;
+            } else {
+              const prod = r * c;
+              html += `<div data-r="${r}" data-c="${c}" class="mult-cell py-0.5 rounded border cursor-default transition-colors" style="border-color: var(--border-color);">${prod}</div>`;
+            }
+          }
+        }
+        grid.innerHTML = html;
+
+        const cells = grid.querySelectorAll('.mult-cell');
+        cells.forEach((cell) => {
+          cell.addEventListener('mouseenter', () => {
+            const r = Number(cell.dataset.r);
+            const c = Number(cell.dataset.c);
+            readout.textContent = `${r} ${DOT} ${c} = ${r * c}`;
+
+            cells.forEach((other) => {
+              const or = Number(other.dataset.r);
+              const oc = Number(other.dataset.c);
+              if (or === r && oc === c) {
+                other.style.backgroundColor = 'var(--accent-indigo)';
+                other.style.color = '#ffffff';
+                other.style.fontWeight = '800';
+              } else if ((or === r && oc < c) || (oc === c && or < r)) {
+                other.style.backgroundColor = 'var(--accent-indigo-bg)';
+                other.style.color = 'var(--text-main)';
+                other.style.fontWeight = '600';
+              } else {
+                other.style.backgroundColor = 'transparent';
+                other.style.color = 'var(--text-main)';
+                other.style.fontWeight = '400';
+              }
+            });
+          });
+        });
+
+        grid.addEventListener('mouseleave', () => {
+          readout.textContent = 'Peka på en ruta';
+          cells.forEach((other) => {
+            other.style.backgroundColor = 'transparent';
+            other.style.color = 'var(--text-main)';
+            other.style.fontWeight = '400';
+          });
+        });
+      }
+
+      // =========================================================================
+      // 11. UNNUMBERED INTRO TAB ("Modell")
+      // =========================================================================
+      function renderIntroSandbox() {
+        const mount = document.getElementById('appMount');
+        const { patternType, adj, skillnad, showAfter, highlightN } = state.intro;
+        const fig1Val = skillnad + adj;
+
+        const verticalRows = [1, 2, 3, 4].map((n) => ({
+          n,
+          val: skillnad * n + adj,
+          isHighlight: n === 4 && showAfter
+        }));
+
+        const basOptions = [0, 1, 2, 3].map((c) => skillnad + c);
+
+        mount.innerHTML = `
+          <div class="px-4 py-1.5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color); background-color: var(--bg-subtle);">
+            <span class="font-bold text-[18px]">Modell: Talföljd, skillnad och formel</span>
+            <div class="flex items-center gap-3 text-[14px] font-semibold">
+              <span class="flex items-center gap-1">
+                <span class="w-3 h-3 rounded-sm inline-block border" style="background-color: var(--svg-const-fill); border-color: var(--svg-const);"></span>
+                <span>Justering (c)</span>
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="w-3 h-3 rounded-sm inline-block border" style="background-color: var(--svg-teal-fill); border-color: var(--svg-teal);"></span>
+                <span>Upprepade steg (d)</span>
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="w-3 h-3 rounded-sm inline-block border" style="background-color: var(--svg-amber-fill); border-color: var(--svg-amber-stroke);"></span>
+                <span>Nytt steg (+d)</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 p-3 overflow-hidden">
+            <!-- Left Column: Simple Visual Pattern + Interactive Controls -->
+            <div class="lg:col-span-6 flex flex-col justify-between gap-2 min-h-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${PATTERN_TYPES.map((pt) => {
+                  const active = pt.id === patternType;
+                  return `
+                    <button
+                      type="button"
+                      data-pattern="${pt.id}"
+                      class="px-2.5 py-1 rounded-lg border text-[15px] font-semibold transition"
+                      style="${
+                        active
+                          ? 'background-color: var(--accent-indigo); color: #ffffff; border-color: var(--accent-indigo);'
+                          : 'background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-color);'
+                      }"
+                    >${pt.label}</button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- SVG Stage -->
+              <div class="flex-1 min-h-0 rounded-xl border p-1.5 flex items-center justify-center" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                ${buildPatternSVG({ patternType, adj, skillnad, showFig4: showAfter, highlightN })}
+              </div>
+
+              <!-- Skillnad (+2, +3, +4) & Bas / Figur 1 Selectors -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="px-2.5 py-1.5 rounded-xl border flex items-center justify-between" style="background-color: var(--accent-amber-bg); border-color: var(--accent-amber-border);">
+                  <span class="text-[15px] font-bold" style="color: var(--accent-amber);">Skillnad:</span>
+                  <div class="flex items-center gap-1">
+                    ${[2, 3, 4]
+                      .map(
+                        (d) => `
+                          <button
+                            type="button"
+                            data-set-skillnad="${d}"
+                            class="px-2.5 py-0.5 rounded-lg border font-bold text-[15px] transition"
+                            style="${
+                              skillnad === d
+                                ? 'background-color: var(--accent-amber); color: #ffffff; border-color: var(--accent-amber);'
+                                : 'background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-color);'
+                            }"
+                          >+${d}</button>
+                        `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <div class="px-2.5 py-1.5 rounded-xl border flex items-center justify-between" style="background-color: var(--accent-indigo-bg); border-color: var(--accent-indigo-border);">
+                  <span class="text-[15px] font-bold" style="color: var(--accent-indigo);">Bas (Figur 1):</span>
+                  <div class="flex items-center gap-1">
+                    ${basOptions
+                      .map(
+                        (bVal) => `
+                          <button
+                            type="button"
+                            data-set-bas="${bVal}"
+                            class="px-2.5 py-0.5 rounded-lg border font-bold text-[15px] transition"
+                            style="${
+                              fig1Val === bVal
+                                ? 'background-color: var(--accent-indigo); color: #ffffff; border-color: var(--accent-indigo);'
+                                : 'background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-color);'
+                            }"
+                          >${bVal}</button>
+                        `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Före / Efter / Spela upp Controls -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <button
+                    id="introForeBtn"
+                    type="button"
+                    class="px-3 py-1 rounded-lg border text-[15px] font-semibold transition"
+                    style="${
+                      !showAfter
+                        ? 'background-color: var(--accent-indigo); color: #ffffff; border-color: var(--accent-indigo);'
+                        : 'background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-color);'
+                    }"
+                  >Före</button>
+                  <button
+                    id="introEfterBtn"
+                    type="button"
+                    class="px-3 py-1 rounded-lg border text-[15px] font-semibold transition"
+                    style="${
+                      showAfter
+                        ? 'background-color: var(--accent-emerald); color: #ffffff; border-color: var(--accent-emerald);'
+                        : 'background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-color);'
+                    }"
+                  >Efter</button>
+                  <button
+                    id="introReplayBtn"
+                    type="button"
+                    class="px-3 py-1 rounded-lg border text-[15px] font-semibold transition hover:opacity-90"
+                    style="background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-color);"
+                  >↻ Spela upp</button>
+                </div>
+
+                <button
+                  id="introStartPhase1Btn"
+                  type="button"
+                  class="px-3.5 py-1.5 rounded-xl font-bold text-[15px] text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-sm"
+                >Starta Fas 1 →</button>
+              </div>
+            </div>
+
+            <!-- Right Column: Vertical Värdetabell + Stacked Words-Over-Formula + 5 Vocabulary Cards -->
+            <div class="lg:col-span-6 workspace-scroll overflow-y-auto flex flex-col justify-between gap-2 pr-1">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch">
+                <div class="sm:col-span-5">
+                  ${buildVerticalTableHTML({
+                    rows: verticalRows,
+                    varLetter: 'a',
+                    generalizedText: fmtFormulaRhs(skillnad, adj),
+                    highlightN,
+                    interactiveRows: true
+                  })}
+                </div>
+
+                <div class="sm:col-span-7 p-2.5 rounded-xl border flex flex-col justify-between" style="background-color: var(--bg-subtle); border-color: var(--border-color);">
+                  <div class="text-[14px] font-bold" style="color: var(--accent-indigo);">Ord översatt till formel</div>
+
+                  <div class="grid grid-cols-7 gap-0.5 text-center items-center rounded-lg p-1.5 border my-1" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                    <div class="text-[14px] font-semibold" style="color: var(--text-muted);">Talet</div>
+                    <div class="text-[14px] font-semibold" style="color: var(--text-muted);">=</div>
+                    <div class="text-[14px] font-semibold" style="color: var(--accent-amber);">skillnad</div>
+                    <div class="text-[14px] font-semibold" style="color: var(--text-muted);">·</div>
+                    <div class="text-[14px] font-semibold" style="color: var(--text-muted);">figur</div>
+                    <div class="text-[14px] font-semibold" style="color: var(--text-muted);">+</div>
+                    <div class="text-[14px] font-semibold" style="color: var(--accent-indigo);">justering</div>
+
+                    <div class="text-[19px] font-extrabold">y</div>
+                    <div class="text-[19px] font-extrabold">=</div>
+                    <div class="text-[19px] font-extrabold" style="color: var(--accent-amber);">${fmtNum(skillnad)}</div>
+                    <div class="text-[19px] font-extrabold">·</div>
+                    <div class="text-[19px] font-extrabold">n</div>
+                    <div class="text-[19px] font-extrabold">+</div>
+                    <div class="text-[19px] font-extrabold" style="color: var(--accent-indigo);">${fmtNum(adj)}</div>
+                  </div>
+
+                  <div class="flex items-center justify-between text-[15px]">
+                    <span class="font-semibold" style="color: var(--text-secondary);">Förenklad formel:</span>
+                    <span class="font-extrabold text-[18px] px-2 py-0.5 rounded-lg" style="background-color: var(--accent-indigo-bg); color: var(--accent-indigo);">
+                      ${fmtFormula(skillnad, adj, 'y')}
+                    </span>
+                  </div>
+                  <div class="text-[14px] leading-tight mt-1" style="color: var(--text-muted);">
+                    <strong>n</strong> = figurnumret &nbsp;|&nbsp; <strong>y</strong> eller <strong>a</strong> = talet / antalet i figuren
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5 Concise Swedish Vocabulary Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div class="p-2 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                  <div class="font-extrabold text-[15px]" style="color: var(--accent-indigo);">1. Talföljd</div>
+                  <div class="text-[14px] leading-snug" style="color: var(--text-secondary);">
+                    En ordnad rad med tal som följer ett mönster, t.ex. <strong>2, 5, 8, 11 …</strong>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                  <div class="font-extrabold text-[15px]" style="color: var(--accent-indigo);">2. Tal (y eller a)</div>
+                  <div class="text-[14px] leading-snug" style="color: var(--text-secondary);">
+                    Varje värde i talföljden skrivs ofta med <strong>y</strong> (i tabell) eller <strong>a</strong> (antal i figur).
+                  </div>
+                </div>
+
+                <div class="p-2 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                  <div class="font-extrabold text-[15px]" style="color: var(--accent-amber);">3. Skillnad</div>
+                  <div class="text-[14px] leading-snug" style="color: var(--text-secondary);">
+                    Det fasta tal som läggs till eller dras bort: <strong>Nästa tal ${MINUS} Föregående tal</strong>.
+                  </div>
+                </div>
+
+                <div class="p-2 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                  <div class="font-extrabold text-[15px]" style="color: var(--accent-emerald);">4. Figurnummer (n)</div>
+                  <div class="text-[14px] leading-snug" style="color: var(--text-secondary);">
+                    Platsen i talföljden (<strong>1, 2, 3, 4 …</strong>) skrivs med variabeln <strong>n</strong>.
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2 p-2 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                  <div class="font-extrabold text-[15px]" style="color: var(--accent-indigo);">5. Regel som en formel (y = 3n + 1 eller a = 4n ${MINUS} 1)</div>
+                  <div class="text-[14px] leading-snug" style="color: var(--text-secondary);">
+                    Sambandet skrivet som en formel: <strong>y = 3n + 1</strong>, där <strong>n</strong> är <em>figurnumret</em> och <strong>y</strong> (eller <strong>a</strong>) är <em>talet</em>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        mount.querySelectorAll('button[data-pattern]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.intro.patternType = btn.dataset.pattern;
+            renderIntroSandbox();
+          });
+        });
+
+        mount.querySelectorAll('button[data-set-skillnad]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.intro.skillnad = Number(btn.dataset.setSkillnad);
+            renderIntroSandbox();
+          });
+        });
+
+        mount.querySelectorAll('button[data-set-bas]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosenFig1 = Number(btn.dataset.setBas);
+            state.intro.adj = chosenFig1 - state.intro.skillnad;
+            renderIntroSandbox();
+          });
+        });
+
+        document.getElementById('introForeBtn').addEventListener('click', () => {
+          state.intro.showAfter = false;
+          renderIntroSandbox();
+        });
+
+        document.getElementById('introEfterBtn').addEventListener('click', () => {
+          state.intro.showAfter = true;
+          renderIntroSandbox();
+        });
+
+        document.getElementById('introReplayBtn').addEventListener('click', () => {
+          state.intro.showAfter = false;
+          renderIntroSandbox();
+          setTimeout(() => {
+            if (state.activePhase === 0) {
+              state.intro.showAfter = true;
+              renderIntroSandbox();
+            }
+          }, 260);
+        });
+
+        mount.querySelectorAll('tr[data-table-n]').forEach((rowEl) => {
+          rowEl.addEventListener('click', () => {
+            const n = Number(rowEl.dataset.tableN);
+            state.intro.highlightN = state.intro.highlightN === n ? null : n;
+            if (n === 4) state.intro.showAfter = true;
+            renderIntroSandbox();
+          });
+        });
+
+        document.getElementById('introStartPhase1Btn').addEventListener('click', () => {
+          switchPhase(1);
+        });
+      }
+
+      // =========================================================================
+      // 12. ACTIVE PRACTICE WORKSPACE RENDERER (FAS 1–4)
+      // =========================================================================
+      function renderSymbolPadHTML(targetInputId, disabled = false, symbols = ['y', 'a', 'n', '=', '+', MINUS, DOT]) {
+        return `
+          <div class="flex flex-wrap items-center gap-1">
+            ${symbols
+              .map(
+                (sym) => `
+                  <button
+                    type="button"
+                    data-insert-to="${targetInputId}"
+                    data-sym="${sym}"
+                    ${disabled ? 'disabled' : ''}
+                    class="px-2.5 py-0.5 rounded-lg border text-[15px] font-bold transition hover:opacity-85 disabled:opacity-45"
+                    style="background-color: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-main);"
+                  >${sym}</button>
+                `
+              )
+              .join('')}
+          </div>
+        `;
+      }
+
+      function renderVisualPanelHTML(prob) {
+        const badgeHTML = state.visualPoppedByError
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[14px] font-bold border" style="background-color: var(--accent-amber-bg); color: var(--accent-amber); border-color: var(--accent-amber-border);">Hjälpmedel</span>`
+          : `<span class="text-[15px] font-semibold" style="color: var(--text-muted);">${
+              prob.visualMode === 'pattern'
+                ? 'Figurmodell'
+                : prob.visualMode === 'table_only'
+                ? 'Värdetabell'
+                : prob.visualMode === 'compare_table'
+                ? 'Jämförelsetabell'
+                : 'Talföljd'
+            }</span>`;
+
+        // Phase 3 error helper table
+        if (prob.phase === 3) {
+          const helperRows = [1, 2, 3, 4].map((n) => ({
+            n,
+            val: prob.skillnad * n + prob.adj
+          }));
+
+          return `
+            <div class="flex flex-col justify-between h-full gap-2 min-h-0">
+              <div class="flex items-center justify-between gap-2">
+                ${badgeHTML}
+                <span class="text-[14px] font-semibold" style="color: var(--text-muted);">Värdetabell</span>
+              </div>
+              <div class="flex-1 min-h-0 flex flex-col justify-center gap-2 overflow-y-auto">
+                <div class="max-w-xs mx-auto w-full">
+                  ${buildVerticalTableHTML({
+                    rows: helperRows,
+                    varLetter: prob.varLetter || 'y',
+                    generalizedText: fmtFormulaRhs(prob.skillnad, prob.adj)
+                  })}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Phase 4 word_multi left table
+        if (prob.phase === 4 && prob.visualMode === 'table_only') {
+          return `
+            <div class="flex flex-col justify-between h-full gap-2 min-h-0">
+              <div class="flex items-center justify-between gap-2">
+                ${badgeHTML}
+                <span class="text-[14px] font-semibold" style="color: var(--text-muted);">Exempelvärden</span>
+              </div>
+              <div class="flex-1 min-h-0 flex flex-col justify-center gap-2 overflow-y-auto">
+                <div class="max-w-xs mx-auto w-full">
+                  ${buildVerticalTableHTML({
+                    rows: prob.tableRows,
+                    nHeader: prob.nHeader,
+                    valHeader: prob.valHeader,
+                    generalizedText: state.problemSolved ? fmtFormulaRhs(prob.skillnad, prob.adj) : '?'
+                  })}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Phase 4 compare_seq dual table
+        if (prob.phase === 4 && prob.visualMode === 'compare_table') {
+          const rowsHtml = [1, 2, 3]
+            .map((n) => {
+              const vA = prob.m1 * n + prob.c1;
+              const vB = prob.m2 * n + prob.c2;
+              return `
+                <tr class="border-b" style="border-color: var(--border-color);">
+                  <td class="py-1.5 px-2 font-bold border-r" style="border-color: var(--border-color);">${n}</td>
+                  <td class="py-1.5 px-2 font-bold border-r" style="border-color: var(--border-color);">${vA}</td>
+                  <td class="py-1.5 px-2 font-bold">${vB}</td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="flex flex-col justify-between h-full gap-2 min-h-0">
+              <div class="flex items-center justify-between gap-2">
+                ${badgeHTML}
+                <span class="text-[14px] font-semibold" style="color: var(--text-muted);">Startvärden</span>
+              </div>
+              <div class="flex-1 min-h-0 flex flex-col justify-center gap-2 overflow-y-auto">
+                <div class="rounded-xl border overflow-hidden" style="border-color: var(--border-strong); background-color: var(--bg-card);">
+                  <table class="w-full text-center border-collapse">
+                    <thead>
+                      <tr class="border-b text-[14px] font-bold" style="background-color: var(--bg-subtle); border-color: var(--border-color);">
+                        <th class="py-1.5 px-2 border-r" style="border-color: var(--border-color);">Figur (n)</th>
+                        <th class="py-1.5 px-2 border-r" style="border-color: var(--border-color);">Mönster A</th>
+                        <th class="py-1.5 px-2">Mönster B</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rowsHtml}
+                      <tr style="background-color: var(--accent-indigo-bg);">
+                        <td class="py-1.5 px-2 font-extrabold border-r" style="border-color: var(--border-color); color: var(--accent-indigo);">n</td>
+                        <td class="py-1.5 px-2 font-extrabold border-r" style="border-color: var(--border-color); color: var(--accent-indigo);">${fmtFormulaRhs(prob.m1, prob.c1)}</td>
+                        <td class="py-1.5 px-2 font-extrabold" style="color: var(--accent-indigo);">${fmtFormulaRhs(prob.m2, prob.c2)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const showArrows = prob.phase !== 1;
+        const svgMarkup =
+          prob.visualMode === 'pattern'
+            ? buildPatternSVG({
+                patternType: prob.patternType,
+                adj: prob.adj,
+                skillnad: prob.skillnad,
+                showFig4: state.visualAfter || prob.subtype === 'quadratic'
+              })
+            : buildSequenceDiagramSVG({
+                skillnad: prob.skillnad,
+                adj: prob.adj,
+                showAfter: state.visualAfter,
+                showDiffArrows: showArrows,
+                customTerms: prob.customTerms
+              });
+
+        return `
+          <div class="flex flex-col justify-between h-full gap-2 min-h-0">
+            <div class="flex items-center justify-between gap-2">
+              ${badgeHTML}
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="visForeBtn"
+                  type="button"
+                  class="px-2.5 py-0.5 rounded-lg border text-[14px] font-semibold transition"
+                  style="${
+                    !state.visualAfter
+                      ? 'background-color: var(--accent-indigo); color: #ffffff; border-color: var(--accent-indigo);'
+                      : 'background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-color);'
+                  }"
+                >Före</button>
+                <button
+                  id="visEfterBtn"
+                  type="button"
+                  class="px-2.5 py-0.5 rounded-lg border text-[14px] font-semibold transition"
+                  style="${
+                    state.visualAfter
+                      ? 'background-color: var(--accent-emerald); color: #ffffff; border-color: var(--accent-emerald);'
+                      : 'background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-color);'
+                  }"
+                >Efter</button>
+              </div>
+            </div>
+
+            <div class="flex-1 min-h-0 rounded-xl border p-1.5 flex items-center justify-center" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              ${svgMarkup}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderWorkspace(resetInputValues = false) {
+        const mount = document.getElementById('appMount');
+        const prob = state.currentProblem;
+        const pid = state.activePhase;
+        const phaseMeta = PHASES.find((p) => p.id === pid);
+        const prog = state.progress[pid];
+        const vLetter = prob.varLetter || 'y';
+
+        const prevValues = {};
+        if (!resetInputValues) {
+          mount.querySelectorAll('input').forEach((inp) => {
+            if (inp.id) prevValues[inp.id] = inp.value;
+          });
+        }
+
+        const showLeftCol = state.visualVisible;
+        const gridColsClass = showLeftCol ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1';
+
+        const activePrompt =
+          prob.phase === 2
+            ? state.formulaMode === 'guided'
+              ? prob.guidedPrompt
+              : prob.directPrompt
+            : prob.prompt;
+
+        let interactiveHTML = '';
+
+        // PHASE 1: Begrepp
+        if (prob.phase === 1 && prob.subtype === 'fill_table') {
+          const rows = [1, 2, 3, 4].map((n) => {
+            const isMissing = prob.missingNs.includes(n);
+            return {
+              n,
+              val: prob.terms[n - 1],
+              isInput: isMissing,
+              inputId: `f1_cell_${n}`
+            };
+          });
+
+          interactiveHTML = `
+            <div class="max-w-sm mx-auto w-full">
+              ${buildVerticalTableHTML({
+                rows,
+                varLetter: vLetter,
+                generalizedText: state.problemSolved ? fmtFormulaRhs(prob.skillnad, prob.adj) : '?',
+                inputDisabled: state.problemSolved,
+                solved: state.problemSolved
+              })}
+            </div>
+          `;
+        } else if ((prob.phase === 1 && prob.subtype !== 'fill_table') || (prob.phase === 4 && prob.subtype === 'debug_reason')) {
+          interactiveHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${prob.choices
+                .map((ch, idx) => {
+                  const isPicked = state.selectedChoiceIdx === idx;
+                  let btnStyle = 'background-color: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-main);';
+                  if (state.problemSolved && ch.correct) {
+                    btnStyle = 'background-color: var(--accent-emerald-bg); border-color: var(--accent-emerald); color: var(--accent-emerald);';
+                  } else if (isPicked && !ch.correct) {
+                    btnStyle = 'background-color: var(--accent-rose-bg); border-color: var(--accent-rose); color: var(--accent-rose);';
+                  }
+
+                  return `
+                    <button
+                      type="button"
+                      data-choice-idx="${idx}"
+                      ${state.problemSolved ? 'disabled' : ''}
+                      class="p-3 rounded-xl border-2 text-left flex items-center gap-3 transition hover:opacity-95"
+                      style="${btnStyle}"
+                    >
+                      <span
+                        class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-[15px] shrink-0 border"
+                        style="background-color: var(--bg-card); border-color: var(--border-color);"
+                      >${idx + 1}</span>
+                      <span class="font-bold text-[17px] leading-snug">${ch.text}</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        } else if (prob.phase === 2) {
+          // MERGED PHASE 2: Toggleable Guided <-> Direct
+          if (state.formulaMode === 'guided') {
+            const s1 = prob.stepUnlocked >= 1;
+            const s2 = prob.stepUnlocked >= 2;
+            const s3 = prob.stepUnlocked >= 3;
+            const s4 = prob.stepUnlocked >= 4;
+
+            const tableRows = [1, 2, 3, 4].map((n) => {
+              const isBlank = prob.blankNs.includes(n);
+              return {
+                n,
+                val: prob.terms[n - 1],
+                isInput: isBlank,
+                inputId: `f2_t_${n}`
+              };
+            });
+
+            const fig1Val = prob.terms[0];
+
+            interactiveHTML = `
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                <!-- Left Sub-Column: Steg 1 Vertical Värdetabell -->
+                <div class="md:col-span-5 p-2.5 rounded-xl border flex flex-col gap-2" style="background-color: var(--bg-card); border-color: ${prob.step1Done ? 'var(--accent-emerald)' : 'var(--border-strong)'};">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-bold text-[16px]">1. Värdetabell</span>
+                    ${
+                      prob.step1Done
+                        ? `<span class="text-[14px] font-bold" style="color: var(--accent-emerald);">✓ Klar</span>`
+                        : `<button id="f2Check1Btn" type="button" class="px-2.5 py-0.5 rounded-lg text-[14px] font-bold text-white bg-indigo-600 hover:bg-indigo-700">Kontrollera</button>`
+                    }
+                  </div>
+                  ${buildVerticalTableHTML({
+                    rows: tableRows,
+                    varLetter: vLetter,
+                    generalizedText: state.problemSolved ? fmtFormulaRhs(prob.skillnad, prob.adj) : '?',
+                    inputDisabled: prob.step1Done,
+                    solved: prob.step1Done
+                  })}
+                </div>
+
+                <!-- Right Sub-Column: Steg 2, Steg 3, Steg 4 -->
+                <div class="md:col-span-7 flex flex-col gap-2">
+                  <!-- Steg 2: Skillnaden -->
+                  <div class="p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 transition-opacity ${!s2 ? 'opacity-50 pointer-events-none' : ''}" style="background-color: var(--bg-card); border-color: ${prob.step2Done ? 'var(--accent-emerald)' : 'var(--border-color)'};">
+                    <div class="flex items-center gap-1.5">
+                      ${!s2 ? `<span class="text-[14px]">🔒</span>` : ''}
+                      <span class="font-bold text-[16px]">2. Skillnad</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <input
+                        id="f2_diff"
+                        type="number"
+                        inputmode="numeric"
+                        value=""
+                        autocomplete="off"
+                        ${!s2 || prob.step2Done ? 'disabled' : ''}
+                        class="math-input w-20 h-9 text-center text-[18px] font-bold ${prob.step2Done ? 'input-ok' : ''}"
+                      />
+                      ${
+                        prob.step2Done
+                          ? `<span class="text-[14px] font-bold" style="color: var(--accent-emerald);">✓</span>`
+                          : `<button id="f2Check2Btn" type="button" ${!s2 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[14px] font-bold text-white bg-indigo-600 hover:bg-indigo-700">OK</button>`
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Steg 3: Justering från skillnad till Figur 1 (neither + nor − default highlighted) -->
+                  <div class="p-2.5 rounded-xl border flex flex-col gap-1.5 transition-opacity ${!s3 ? 'opacity-50 pointer-events-none' : ''}" style="background-color: var(--bg-card); border-color: ${prob.step3Done ? 'var(--accent-emerald)' : 'var(--border-color)'};">
+                    <div class="flex items-center justify-between gap-1">
+                      <div class="flex items-center gap-1.5">
+                        ${!s3 ? `<span class="text-[14px]">🔒</span>` : ''}
+                        <span class="font-bold text-[16px]">3. Från skillnad till Figur 1</span>
+                      </div>
+                      ${
+                        prob.step3Done
+                          ? `<span class="text-[14px] font-bold" style="color: var(--accent-emerald);">✓</span>`
+                          : `<button id="f2Check3Btn" type="button" ${!s3 ? 'disabled' : ''} class="px-2.5 py-0.5 rounded-lg text-[14px] font-bold text-white bg-indigo-600 hover:bg-indigo-700">OK</button>`
+                      }
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 text-[18px] font-extrabold">
+                      <span class="px-2 py-0.5 rounded-lg" style="background-color: var(--accent-amber-bg); color: var(--accent-amber);">
+                        ${s3 ? fmtNum(prob.skillnad) : '?'}
+                      </span>
+
+                      <div class="inline-flex rounded-lg border overflow-hidden" style="border-color: var(--border-strong);">
+                        <button
+                          type="button"
+                          data-step3-sign="+"
+                          ${!s3 || prob.step3Done ? 'disabled' : ''}
+                          class="px-2.5 py-0.5 font-extrabold text-[17px] transition"
+                          style="${
+                            prob.step3Sign === '+'
+                              ? 'background-color: var(--accent-indigo); color: #ffffff;'
+                              : 'background-color: var(--bg-subtle); color: var(--text-main);'
+                          }"
+                        >+</button>
+                        <button
+                          type="button"
+                          data-step3-sign="-"
+                          ${!s3 || prob.step3Done ? 'disabled' : ''}
+                          class="px-2.5 py-0.5 font-extrabold text-[17px] transition border-l"
+                          style="border-color: var(--border-strong); ${
+                            prob.step3Sign === '-'
+                              ? 'background-color: var(--accent-indigo); color: #ffffff;'
+                              : 'background-color: var(--bg-subtle); color: var(--text-main);'
+                          }"
+                        >${MINUS}</button>
+                      </div>
+
+                      <input
+                        id="f2_adj"
+                        type="number"
+                        inputmode="numeric"
+                        value=""
+                        autocomplete="off"
+                        ${!s3 || prob.step3Done ? 'disabled' : ''}
+                        class="math-input w-20 h-9 text-center text-[18px] font-bold ${prob.step3Done ? 'input-ok' : ''}"
+                      />
+
+                      <span>=</span>
+
+                      <span class="px-2 py-0.5 rounded-lg" style="background-color: var(--accent-indigo-bg); color: var(--accent-indigo);">
+                        ${s3 ? fmtNum(fig1Val) : '?'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Steg 4: Skriv formeln -->
+                  <div class="p-2.5 rounded-xl border flex flex-col gap-2 transition-opacity ${!s4 ? 'opacity-50 pointer-events-none' : ''}" style="background-color: var(--bg-card); border-color: ${state.problemSolved ? 'var(--accent-emerald)' : 'var(--border-color)'};">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <div class="flex items-center gap-1.5">
+                        ${!s4 ? `<span class="text-[14px]">🔒</span>` : ''}
+                        <span class="font-bold text-[16px]">4. Skriv formeln</span>
+                      </div>
+                      ${renderSymbolPadHTML('f2_formula', !s4 || state.problemSolved, [vLetter, 'n', '=', '+', MINUS, DOT])}
+                    </div>
+                    <input
+                      id="f2_formula"
+                      type="text"
+                      value=""
+                      autocomplete="off"
+                      spellcheck="false"
+                      ${!s4 || state.problemSolved ? 'disabled' : ''}
+                      class="math-input w-full h-10 px-3 text-[19px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+                    />
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            // Direct mode in merged Phase 2 with notebook prompt
+            interactiveHTML = `
+              <div class="flex flex-col gap-2.5">
+                <div class="px-3.5 py-2.5 rounded-xl border text-[15px] leading-snug" style="background-color: var(--accent-indigo-bg); border-color: var(--accent-indigo-border); color: var(--text-main);">
+                  <strong style="color: var(--accent-indigo);">Arbeta i din anteckningsbok:</strong>
+                  Skriv av värdetabellen i din anteckningsbok och följ samma steg som i guidad läge
+                  (<strong>1. Värdetabell → 2. Skillnad → 3. Justering till Figur 1 → 4. Formel</strong>)
+                  för att ta fram din formel.
+                </div>
+
+                <div class="p-3.5 rounded-xl border flex flex-col gap-2.5" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label for="f2_direct_formula" class="font-bold text-[18px]">Formel (${vLetter} = …)</label>
+                    ${renderSymbolPadHTML('f2_direct_formula', state.problemSolved, [vLetter, 'n', '=', '+', MINUS, DOT])}
+                  </div>
+                  <input
+                    id="f2_direct_formula"
+                    type="text"
+                    value=""
+                    autocomplete="off"
+                    spellcheck="false"
+                    ${state.problemSolved ? 'disabled' : ''}
+                    class="math-input w-full h-11 px-3 text-[20px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+                  />
+                </div>
+              </div>
+            `;
+          }
+        } else if (prob.phase === 3 && prob.subtype === 'find_term') {
+          interactiveHTML = `
+            <div class="p-3.5 rounded-xl border flex flex-col gap-2.5" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="termValueInput" class="font-bold text-[18px]">Talet (${vLetter}) för n = ${prob.targetN}</label>
+                ${renderSymbolPadHTML('termValueInput', state.problemSolved, [vLetter, '=', MINUS])}
+              </div>
+              <input
+                id="termValueInput"
+                type="text"
+                value=""
+                autocomplete="off"
+                spellcheck="false"
+                ${state.problemSolved ? 'disabled' : ''}
+                class="math-input w-full h-11 px-3 text-[20px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+              />
+            </div>
+          `;
+        } else if (prob.phase === 3 && prob.subtype === 'find_fig') {
+          interactiveHTML = `
+            <div class="p-3.5 rounded-xl border flex flex-col gap-2.5" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="figNumInput" class="font-bold text-[18px]">Figurnummer (n)</label>
+                ${renderSymbolPadHTML('figNumInput', state.problemSolved, ['n', '='])}
+              </div>
+              <input
+                id="figNumInput"
+                type="text"
+                value=""
+                autocomplete="off"
+                spellcheck="false"
+                ${state.problemSolved ? 'disabled' : ''}
+                class="math-input w-full h-11 px-3 text-[20px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+              />
+            </div>
+          `;
+        } else if (prob.phase === 4 && prob.subtype === 'word_multi') {
+          interactiveHTML = `
+            <div class="flex flex-col gap-2">
+              <div class="p-2.5 rounded-xl border flex flex-col gap-1.5" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <label for="c_word_formula" class="font-bold text-[16px]">${prob.q1Label}</label>
+                  ${renderSymbolPadHTML('c_word_formula', state.problemSolved, ['y', 'n', '=', '+', DOT])}
+                </div>
+                <input
+                  id="c_word_formula"
+                  type="text"
+                  value=""
+                  autocomplete="off"
+                  spellcheck="false"
+                  ${state.problemSolved ? 'disabled' : ''}
+                  class="math-input w-full h-9 px-3 text-[18px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl border flex flex-col gap-1" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+                  <label for="c_word_eval" class="font-bold text-[15px]">${prob.q2Label}</label>
+                  <input
+                    id="c_word_eval"
+                    type="number"
+                    inputmode="numeric"
+                    value=""
+                    autocomplete="off"
+                    ${state.problemSolved ? 'disabled' : ''}
+                    class="math-input w-full h-9 px-3 text-[18px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+                  />
+                </div>
+
+                <div class="p-2.5 rounded-xl border flex flex-col gap-1" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+                  <label for="c_word_inv" class="font-bold text-[15px]">${prob.q3Label}</label>
+                  <input
+                    id="c_word_inv"
+                    type="number"
+                    inputmode="numeric"
+                    value=""
+                    autocomplete="off"
+                    ${state.problemSolved ? 'disabled' : ''}
+                    class="math-input w-full h-9 px-3 text-[18px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+                  />
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (prob.phase === 4 && prob.subtype === 'compare_seq') {
+          interactiveHTML = `
+            <div class="p-3.5 rounded-xl border flex flex-col gap-2.5" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="c_compare_n" class="font-bold text-[18px]">Figurnummer (n) där antalet är lika</label>
+                ${renderSymbolPadHTML('c_compare_n', state.problemSolved, ['n', '='])}
+              </div>
+              <input
+                id="c_compare_n"
+                type="text"
+                value=""
+                autocomplete="off"
+                spellcheck="false"
+                ${state.problemSolved ? 'disabled' : ''}
+                class="math-input w-full h-11 px-3 text-[20px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+              />
+            </div>
+          `;
+        } else if (prob.phase === 4 && prob.subtype === 'quadratic') {
+          interactiveHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-5 p-3 rounded-xl border flex flex-col gap-1.5" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+                <label for="c_quad_fig5" class="font-bold text-[16px]">Antal i Figur 5</label>
+                <input
+                  id="c_quad_fig5"
+                  type="number"
+                  inputmode="numeric"
+                  value=""
+                  autocomplete="off"
+                  ${state.problemSolved ? 'disabled' : ''}
+                  class="math-input w-full h-10 px-3 text-[19px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+                />
+              </div>
+
+              <div class="sm:col-span-7 p-3 rounded-xl border flex flex-col gap-1.5" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <label for="c_quad_formula" class="font-bold text-[16px]">Formel (a = …)</label>
+                  ${renderSymbolPadHTML('c_quad_formula', state.problemSolved, ['a', 'n', SUP2, '=', '+'])}
+                </div>
+                <input
+                  id="c_quad_formula"
+                  type="text"
+                  value=""
+                  autocomplete="off"
+                  spellcheck="false"
+                  ${state.problemSolved ? 'disabled' : ''}
+                  class="math-input w-full h-10 px-3 text-[19px] font-bold ${state.problemSolved ? 'input-ok' : ''}"
+                />
+              </div>
+            </div>
+          `;
+        }
+
+        const feedbackHTML = state.feedback
+          ? `
+            <div
+              class="px-3.5 py-2 rounded-xl border text-[16px] font-semibold leading-snug"
+              style="${
+                state.feedback.type === 'ok'
+                  ? 'background-color: var(--accent-emerald-bg); border-color: var(--accent-emerald-border); color: var(--accent-emerald);'
+                  : state.feedback.type === 'err'
+                  ? 'background-color: var(--accent-rose-bg); border-color: var(--accent-rose-border); color: var(--accent-rose);'
+                  : 'background-color: var(--accent-indigo-bg); border-color: var(--accent-indigo-border); color: var(--accent-indigo);'
+              }"
+            >
+              ${state.feedback.text}
+            </div>
+          `
+          : '';
+
+        const nextPhaseMeta = PHASES.find((p) => p.id === pid + 1);
+        const milestoneHTML = state.showMilestoneBanner
+          ? `
+            <div
+              class="px-3.5 py-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2"
+              style="background-color: var(--accent-emerald-bg); border-color: var(--accent-emerald-border);"
+            >
+              <span class="font-extrabold text-[17px]" style="color: var(--accent-emerald);">
+                🎉 Du är klar med ${phaseMeta.shortLabel} (${prog.solved}/${phaseMeta.target})!
+              </span>
+              <div class="flex items-center gap-2">
+                ${
+                  nextPhaseMeta
+                    ? `<button id="milestoneNextPhaseBtn" type="button" class="px-3.5 py-1.5 rounded-xl font-bold text-[15px] text-white bg-emerald-600 hover:bg-emerald-700 transition">Gå vidare till ${nextPhaseMeta.shortLabel} →</button>`
+                    : `<button id="milestoneNextPhaseBtn" type="button" class="px-3.5 py-1.5 rounded-xl font-bold text-[15px] text-white bg-emerald-600 hover:bg-emerald-700 transition">Tillbaka till Modell →</button>`
+                }
+                <button
+                  id="milestoneStayBtn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl font-semibold text-[15px] border transition"
+                  style="background-color: var(--bg-card); border-color: var(--border-strong); color: var(--text-main);"
+                >Repetera denna fas</button>
+              </div>
+            </div>
+          `
+          : '';
+
+        const isChoiceTask =
+          (prob.phase === 1 && prob.subtype !== 'fill_table') ||
+          (prob.phase === 4 && prob.subtype === 'debug_reason');
+        const showPrimarySubmit = !(isChoiceTask && !state.problemSolved);
+        const primaryBtnLabel = state.problemSolved ? 'Nästa uppgift →' : 'Rätta svar';
+        const primaryBtnClass = state.problemSolved
+          ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+          : 'bg-indigo-600 hover:bg-indigo-700 text-white';
+
+        // Mode toggle switch for Merged Phase 2 (Guidad <-> Direkt)
+        const modeSwitchHTML =
+          prob.phase === 2
+            ? `
+              <div class="inline-flex items-center rounded-xl border p-0.5" style="background-color: var(--bg-card); border-color: var(--border-strong);">
+                <button
+                  id="modeGuidedBtn"
+                  type="button"
+                  class="px-2.5 py-0.5 rounded-lg text-[14px] font-bold transition"
+                  style="${
+                    state.formulaMode === 'guided'
+                      ? 'background-color: var(--accent-indigo); color: #ffffff;'
+                      : 'color: var(--text-secondary);'
+                  }"
+                >Guidad${state.guidedSolvedCount < 3 ? ` (${state.guidedSolvedCount}/3)` : ''}</button>
+                <button
+                  id="modeDirectBtn"
+                  type="button"
+                  class="px-2.5 py-0.5 rounded-lg text-[14px] font-bold transition"
+                  style="${
+                    state.formulaMode === 'direct'
+                      ? 'background-color: var(--accent-indigo); color: #ffffff;'
+                      : 'color: var(--text-secondary);'
+                  }"
+                >Direkt</button>
+              </div>
+            `
+            : '';
+
+        mount.innerHTML = `
+          <!-- Workspace Sub-Header -->
+          <div class="px-4 py-1.5 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color); background-color: var(--bg-subtle);">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg text-[14px] font-bold" style="background-color: var(--accent-indigo-bg); color: var(--accent-indigo);">
+                ${prob.subtypeLabel}
+              </span>
+              ${modeSwitchHTML}
+            </div>
+            <div class="text-[15px] font-bold" style="color: var(--text-secondary);">
+              Avklarade: <span style="color: var(--accent-indigo);">${prog.solved} / ${phaseMeta.target}</span>
+            </div>
+          </div>
+
+          <!-- Two-Column Workspace Body -->
+          <div class="flex-1 min-h-0 grid ${gridColsClass} gap-3.5 p-3 overflow-hidden">
+            ${
+              showLeftCol
+                ? `
+                  <div class="lg:col-span-5 flex flex-col min-h-0">
+                    ${renderVisualPanelHTML(prob)}
+                  </div>
+                `
+                : ''
+            }
+
+            <!-- Right Column: Prompt, Steps/Inputs, Feedback & Action Row -->
+            <div class="${showLeftCol ? 'lg:col-span-7' : 'max-w-3xl mx-auto w-full'} workspace-scroll overflow-y-auto flex flex-col justify-between gap-2.5 pr-1">
+              <div class="flex flex-col gap-2.5">
+                <div class="text-[20px] font-bold leading-snug whitespace-pre-line">
+                  ${activePrompt}
+                </div>
+
+                ${interactiveHTML}
+              </div>
+
+              <div class="flex flex-col gap-2 pt-1">
+                ${feedbackHTML}
+                ${milestoneHTML}
+
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[14px]" style="color: var(--text-muted);">
+                    ${isChoiceTask ? 'Välj ett alternativ (1–4)' : 'Tryck Enter för att rätta'}
+                  </span>
+
+                  ${
+                    showPrimarySubmit
+                      ? `
+                        <button
+                          id="primaryActionBtn"
+                          type="button"
+                          class="px-5 py-2 rounded-xl font-bold text-[17px] shadow-sm transition ${primaryBtnClass}"
+                        >${primaryBtnLabel}</button>
+                      `
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (!resetInputValues) {
+          Object.entries(prevValues).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el) el.value = val;
+          });
+        } else {
+          mount.querySelectorAll('input').forEach((inp) => {
+            inp.value = '';
+          });
+        }
+
+        mount.querySelectorAll('input[type="text"]').forEach((inp) => attachMathAutoSpacing(inp));
+
+        mount.querySelectorAll('button[data-insert-to]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.insertTo);
+            insertSymbolAtCursor(target, btn.dataset.sym);
+          });
+        });
+
+        // Merged Phase 2 mode toggle listeners (preserves entered formula across modes)
+        const modeGuidedBtn = document.getElementById('modeGuidedBtn');
+        const modeDirectBtn = document.getElementById('modeDirectBtn');
+        if (modeGuidedBtn && modeDirectBtn) {
+          modeGuidedBtn.addEventListener('click', () => {
+            if (state.formulaMode === 'guided') return;
+            const directVal = document.getElementById('f2_direct_formula')?.value || '';
+            state.formulaMode = 'guided';
+            state.feedback = null;
+            renderWorkspace(false);
+            const gInp = document.getElementById('f2_formula');
+            if (gInp && directVal) gInp.value = directVal;
+          });
+
+          modeDirectBtn.addEventListener('click', () => {
+            if (state.formulaMode === 'direct') return;
+            const guidedVal = document.getElementById('f2_formula')?.value || '';
+            state.formulaMode = 'direct';
+            state.feedback = null;
+            renderWorkspace(false);
+            const dInp = document.getElementById('f2_direct_formula');
+            if (dInp && guidedVal) dInp.value = guidedVal;
+          });
+        }
+
+        const visForeBtn = document.getElementById('visForeBtn');
+        const visEfterBtn = document.getElementById('visEfterBtn');
+        if (visForeBtn) {
+          visForeBtn.addEventListener('click', () => {
+            state.visualAfter = false;
+            renderWorkspace(false);
+          });
+        }
+        if (visEfterBtn) {
+          visEfterBtn.addEventListener('click', () => {
+            state.visualAfter = true;
+            renderWorkspace(false);
+          });
+        }
+
+        if (isChoiceTask) {
+          mount.querySelectorAll('button[data-choice-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              handleChoiceSelection(Number(btn.dataset.choiceIdx));
+            });
+          });
+        }
+
+        if (prob.phase === 2 && state.formulaMode === 'guided') {
+          const c1 = document.getElementById('f2Check1Btn');
+          const c2 = document.getElementById('f2Check2Btn');
+          const c3 = document.getElementById('f2Check3Btn');
+          if (c1) c1.addEventListener('click', verifyFas2Step1);
+          if (c2) c2.addEventListener('click', verifyFas2Step2);
+          if (c3) c3.addEventListener('click', verifyFas2Step3);
+
+          mount.querySelectorAll('button[data-step3-sign]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              prob.step3Sign = btn.dataset.step3Sign;
+              renderWorkspace(false);
+              const adjInp = document.getElementById('f2_adj');
+              if (adjInp) adjInp.focus();
+            });
+          });
+        }
+
+        const primaryBtn = document.getElementById('primaryActionBtn');
+        if (primaryBtn) {
+          primaryBtn.addEventListener('click', () => {
+            if (state.problemSolved) {
+              loadNewProblem(pid);
+            } else {
+              handleSubmitAnswer();
+            }
+          });
+        }
+
+        const nextPhaseBtn = document.getElementById('milestoneNextPhaseBtn');
+        const stayBtn = document.getElementById('milestoneStayBtn');
+        if (nextPhaseBtn) {
+          nextPhaseBtn.addEventListener('click', () => {
+            if (PHASES.find((p) => p.id === pid + 1)) {
+              switchPhase(pid + 1);
+            } else {
+              switchPhase(0);
+            }
+          });
+        }
+        if (stayBtn) {
+          stayBtn.addEventListener('click', () => {
+            state.showMilestoneBanner = false;
+            loadNewProblem(pid);
+          });
+        }
+
+        const firstEnabled = mount.querySelector('input:not([disabled])');
+        if (firstEnabled && !state.problemSolved) {
+          firstEnabled.focus();
+        }
+      }
+
+      // =========================================================================
+      // 13. VERIFICATION HANDLERS FOR PHASES 1–4
+      // =========================================================================
+      function handleChoiceSelection(idx) {
+        const prob = state.currentProblem;
+        const isChoiceTask =
+          prob &&
+          ((prob.phase === 1 && prob.subtype !== 'fill_table') ||
+            (prob.phase === 4 && prob.subtype === 'debug_reason'));
+        if (!isChoiceTask || state.problemSolved) return;
+
+        state.selectedChoiceIdx = idx;
+        const chosen = prob.choices[idx];
+        if (chosen.correct) {
+          registerCorrectAnswer(prob.explanation);
+        } else {
+          registerWrongAttempt('Inte riktigt. Jämför talen i talföljden eller figurerna och försök igen.');
+          renderWorkspace(false);
+        }
+      }
+
+      function verifyFas2Step1() {
+        const prob = state.currentProblem;
+        for (const n of prob.blankNs) {
+          const inp = document.getElementById(`f2_t_${n}`);
+          const parsed = parseNumberInput(inp ? inp.value : '');
+          if (parsed.empty) {
+            state.feedback = { type: 'err', text: 'Fyll i alla tomma rutor i värdetabellen först.' };
+            renderWorkspace(false);
+            return;
+          }
+          if (parsed.invalid || parsed.value !== prob.terms[n - 1]) {
+            registerWrongAttempt(`Kontrollera värdet för Figur ${n} i värdetabellen.`);
+            renderWorkspace(false);
+            return;
+          }
+        }
+        prob.step1Done = true;
+        prob.stepUnlocked = 2;
+        state.visualAfter = true;
+        state.feedback = { type: 'info', text: 'Steg 1 klart! Bestäm skillnaden i steg 2.' };
+        renderWorkspace(false);
+      }
+
+      function verifyFas2Step2() {
+        const prob = state.currentProblem;
+        const diffInp = document.getElementById('f2_diff');
+        const parsedDiff = parseNumberInput(diffInp ? diffInp.value : '');
+
+        if (parsedDiff.empty) {
+          state.feedback = { type: 'err', text: 'Fyll i skillnaden innan du går vidare.' };
+          renderWorkspace(false);
+          return;
+        }
+        if (parsedDiff.invalid || parsedDiff.value !== prob.skillnad) {
+          registerWrongAttempt('Skillnaden stämmer inte. Räkna ut Tal 2 − Tal 1 i tabellen.');
+          renderWorkspace(false);
+          return;
+        }
+
+        prob.step2Done = true;
+        prob.stepUnlocked = 3;
+        state.feedback = {
+          type: 'info',
+          text: `Steg 2 klart! Välj + eller ${MINUS} och fyll i talet för att nå Figur 1 (${fmtNum(prob.terms[0])}).`
+        };
+        renderWorkspace(false);
+      }
+
+      function verifyFas2Step3() {
+        const prob = state.currentProblem;
+        if (!prob.step3Sign) {
+          state.feedback = { type: 'err', text: `Välj + eller ${MINUS} innan du kontrollerar.` };
+          renderWorkspace(false);
+          return;
+        }
+
+        const adjInp = document.getElementById('f2_adj');
+        const parsedAdj = parseNumberInput(adjInp ? adjInp.value : '');
+
+        if (parsedAdj.empty) {
+          state.feedback = { type: 'err', text: 'Skriv hur mycket som ska läggas till eller dras bort.' };
+          renderWorkspace(false);
+          return;
+        }
+        if (parsedAdj.invalid || parsedAdj.value < 0) {
+          registerWrongAttempt(`Välj + eller ${MINUS} och skriv ett positivt tal i rutan.`);
+          renderWorkspace(false);
+          return;
+        }
+
+        const signedAdj = prob.step3Sign === '+' ? parsedAdj.value : -parsedAdj.value;
+        if (signedAdj !== prob.adj) {
+          registerWrongAttempt(
+            `Kontrollera beräkningen: ${fmtNum(prob.skillnad)} ${prob.step3Sign === '+' ? '+' : MINUS} ${parsedAdj.value} blir inte ${fmtNum(prob.terms[0])}.`
+          );
+          renderWorkspace(false);
+          return;
+        }
+
+        prob.step3Done = true;
+        prob.stepUnlocked = 4;
+        state.feedback = {
+          type: 'info',
+          text: `Steg 3 klart! Skriv nu hela formeln i steg 4 (använd ${prob.varLetter || 'y'} och n).`
+        };
+        renderWorkspace(false);
+      }
+
+      function handleSubmitAnswer() {
+        const prob = state.currentProblem;
+        if (!prob || state.problemSolved) return;
+        const vLetter = prob.varLetter || 'y';
+
+        // PHASE 1: fill_table
+        if (prob.phase === 1 && prob.subtype === 'fill_table') {
+          for (const n of prob.missingNs) {
+            const inp = document.getElementById(`f1_cell_${n}`);
+            const parsed = parseNumberInput(inp ? inp.value : '');
+            if (parsed.empty) {
+              state.feedback = { type: 'err', text: 'Fyll i alla tomma rutor i värdetabellen.' };
+              renderWorkspace(false);
+              return;
+            }
+            if (parsed.invalid || parsed.value !== prob.terms[n - 1]) {
+              registerWrongAttempt(`Kontrollera värdet för Figur ${n}. Räkna delarna eller använd skillnaden.`);
+              renderWorkspace(false);
+              return;
+            }
+          }
+          registerCorrectAnswer(prob.explanation);
+          return;
+        }
+
+        // PHASE 2: Merged Guided <-> Direct
+        if (prob.phase === 2) {
+          if (state.formulaMode === 'guided') {
+            if (!prob.step1Done) {
+              verifyFas2Step1();
+              return;
+            }
+            if (!prob.step2Done) {
+              verifyFas2Step2();
+              return;
+            }
+            if (!prob.step3Done) {
+              verifyFas2Step3();
+              return;
+            }
+            const fInp = document.getElementById('f2_formula');
+            const diag = diagnoseFormulaAnswer(fInp ? fInp.value : '', prob.skillnad, prob.adj, vLetter);
+            if (!diag.ok) {
+              if (diag.layer === 'missing') {
+                state.feedback = { type: 'err', text: diag.msg };
+              } else {
+                registerWrongAttempt(diag.msg);
+              }
+              renderWorkspace(false);
+              return;
+            }
+            registerCorrectAnswer(`Formeln är ${fmtFormula(prob.skillnad, prob.adj, vLetter)}.`);
+            return;
+          } else {
+            const dInp = document.getElementById('f2_direct_formula');
+            const diag = diagnoseFormulaAnswer(dInp ? dInp.value : '', prob.skillnad, prob.adj, vLetter);
+            if (!diag.ok) {
+              if (diag.layer === 'missing') {
+                state.feedback = { type: 'err', text: diag.msg };
+              } else {
+                registerWrongAttempt(diag.msg);
+              }
+              renderWorkspace(false);
+              return;
+            }
+            registerCorrectAnswer(`Formeln är ${fmtFormula(prob.skillnad, prob.adj, vLetter)}.`);
+            return;
+          }
+        }
+
+        // PHASE 3: Använd formel
+        if (prob.phase === 3 && prob.subtype === 'find_term') {
+          const inp = document.getElementById('termValueInput');
+          const parsed = parseTermValueInput(inp ? inp.value : '');
+          if (parsed.empty) {
+            state.feedback = { type: 'err', text: 'Skriv svaret i rutan innan du rättar.' };
+            renderWorkspace(false);
+            return;
+          }
+          if (parsed.invalid) {
+            registerWrongAttempt(`Skriv svaret som ett tal eller som ${vLetter} = …`);
+            renderWorkspace(false);
+            return;
+          }
+          if (parsed.value !== prob.answer) {
+            const withoutAdj = prob.skillnad * prob.targetN;
+            if (parsed.value === withoutAdj && prob.adj !== 0) {
+              registerWrongAttempt(
+                'Du har multiplicerat skillnaden med n, men glömt den sista termen i formeln.'
+              );
+            } else {
+              registerWrongAttempt(
+                `Byt ut n mot ${prob.targetN} i formeln och räkna ut multiplikationen först.`
+              );
+            }
+            renderWorkspace(false);
+            return;
+          }
+          registerCorrectAnswer(
+            `${fmtNum(prob.skillnad)} ${DOT} ${prob.targetN} ${prob.adj >= 0 ? '+ ' + prob.adj : MINUS + ' ' + Math.abs(prob.adj)} = ${fmtNum(prob.answer)}.`
+          );
+          return;
+        }
+
+        if (prob.phase === 3 && prob.subtype === 'find_fig') {
+          const inp = document.getElementById('figNumInput');
+          const parsed = parseFigureNumberInput(inp ? inp.value : '');
+          if (parsed.empty) {
+            state.feedback = { type: 'err', text: 'Skriv figurnumret n i rutan.' };
+            renderWorkspace(false);
+            return;
+          }
+          if (parsed.invalid) {
+            registerWrongAttempt('Skriv figurnumret som ett heltal eller som n = …');
+            renderWorkspace(false);
+            return;
+          }
+          if (parsed.value !== prob.targetN) {
+            const pluggedVal = prob.skillnad * parsed.value + prob.adj;
+            registerWrongAttempt(
+              `Om du sätter in n = ${fmtNum(parsed.value)} i formeln får du ${fmtNum(pluggedVal)}, men målet är ${fmtNum(prob.targetVal)}. Prova ett annat n.`
+            );
+            renderWorkspace(false);
+            return;
+          }
+          registerCorrectAnswer(`För n = ${prob.targetN} ger formeln talet ${fmtNum(prob.targetVal)}.`);
+          return;
+        }
+
+        // PHASE 4: C-nivå
+        if (prob.phase === 4 && prob.subtype === 'word_multi') {
+          const fInp = document.getElementById('c_word_formula');
+          const eInp = document.getElementById('c_word_eval');
+          const iInp = document.getElementById('c_word_inv');
+
+          const diag = diagnoseFormulaAnswer(fInp ? fInp.value : '', prob.skillnad, prob.adj, 'y');
+          if (!diag.ok) {
+            if (diag.layer === 'missing') state.feedback = { type: 'err', text: 'Fyll i deluppgift a) först.' };
+            else registerWrongAttempt(`Deluppgift a): ${diag.msg}`);
+            renderWorkspace(false);
+            return;
+          }
+
+          const evalParsed = parseTermValueInput(eInp ? eInp.value : '');
+          if (evalParsed.empty) {
+            state.feedback = { type: 'err', text: 'Fyll i svaret på deluppgift b).' };
+            renderWorkspace(false);
+            return;
+          }
+          if (evalParsed.invalid || evalParsed.value !== prob.valAtTargetN) {
+            registerWrongAttempt(`Deluppgift b): Sätt in n = ${prob.targetN} i formeln ${fmtFormula(prob.skillnad, prob.adj, 'y')}.`);
+            renderWorkspace(false);
+            return;
+          }
+
+          const invParsed = parseFigureNumberInput(iInp ? iInp.value : '');
+          if (invParsed.empty) {
+            state.feedback = { type: 'err', text: 'Fyll i svaret på deluppgift c).' };
+            renderWorkspace(false);
+            return;
+          }
+          if (invParsed.invalid || invParsed.value !== prob.invN) {
+            registerWrongAttempt(`Deluppgift c): Dra bort startvärdet (${prob.adj}) från ${prob.valAtInvN} och dividera med ${prob.skillnad}.`);
+            renderWorkspace(false);
+            return;
+          }
+
+          registerCorrectAnswer(`Alla tre delar stämmer (${fmtFormula(prob.skillnad, prob.adj, 'y')}, y = ${prob.valAtTargetN} och n = ${prob.invN}).`);
+          return;
+        }
+
+        if (prob.phase === 4 && prob.subtype === 'compare_seq') {
+          const inp = document.getElementById('c_compare_n');
+          const parsed = parseFigureNumberInput(inp ? inp.value : '');
+          if (parsed.empty) {
+            state.feedback = { type: 'err', text: 'Skriv figurnumret n i rutan.' };
+            renderWorkspace(false);
+            return;
+          }
+          if (parsed.invalid) {
+            registerWrongAttempt('Skriv figurnumret som ett heltal eller som n = …');
+            renderWorkspace(false);
+            return;
+          }
+          if (parsed.value !== prob.meetN) {
+            const valA = prob.m1 * parsed.value + prob.c1;
+            const valB = prob.m2 * parsed.value + prob.c2;
+            registerWrongAttempt(
+              `För n = ${parsed.value} har Mönster A ${valA} stickor och Mönster B ${valB} stickor. De är inte lika än.`
+            );
+            renderWorkspace(false);
+            return;
+          }
+          registerCorrectAnswer(`Vid n = ${prob.meetN} har båda mönstren ${prob.meetVal} tändstickor.`);
+          return;
+        }
+
+        if (prob.phase === 4 && prob.subtype === 'quadratic') {
+          const f5Inp = document.getElementById('c_quad_fig5');
+          const formInp = document.getElementById('c_quad_formula');
+
+          const f5Parsed = parseNumberInput(f5Inp ? f5Inp.value : '');
+          if (f5Parsed.empty) {
+            state.feedback = { type: 'err', text: 'Fyll i antalet rutor i Figur 5.' };
+            renderWorkspace(false);
+            return;
+          }
+          if (f5Parsed.invalid || f5Parsed.value !== prob.fig5Val) {
+            registerWrongAttempt(`Figur 5 består av en 5 × 5-kvadrat (25 rutor) plus ${prob.adj} extra.`);
+            renderWorkspace(false);
+            return;
+          }
+
+          const diag = diagnoseQuadraticFormula(formInp ? formInp.value : '', prob.adj, 'a');
+          if (!diag.ok) {
+            if (diag.layer === 'missing') state.feedback = { type: 'err', text: diag.msg };
+            else registerWrongAttempt(diag.msg);
+            renderWorkspace(false);
+            return;
+          }
+
+          registerCorrectAnswer(`Figur 5 har ${prob.fig5Val} rutor och formeln är ${fmtQuadraticFormula(prob.adj, 'a')}.`);
+        }
+      }
+
+      // =========================================================================
+      // 14. GLOBAL KEYBOARD SHORTCUTS & UI INITIALIZATION
+      // =========================================================================
+      function setupGlobalControls() {
+        const themeBtn = document.getElementById('themeToggleBtn');
+        themeBtn.addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          document.documentElement.classList.toggle('dark', state.darkMode);
+          themeBtn.textContent = state.darkMode ? 'Ljust läge' : 'Mörkt läge';
+        });
+
+        const refToggleBtn = document.getElementById('refToggleBtn');
+        const leftRefSidebar = document.getElementById('leftRefSidebar');
+        const setRefOpen = (open) => {
+          state.refOpen = open;
+          leftRefSidebar.classList.toggle('hidden', !open);
+          refToggleBtn.setAttribute('aria-expanded', String(open));
+        };
+
+        refToggleBtn.addEventListener('click', () => {
+          setRefOpen(!state.refOpen);
+        });
+
+        document.getElementById('refCloseBtn').addEventListener('click', () => setRefOpen(false));
+
+        document.getElementById('teacherUnlockBtn').addEventListener('click', () => {
+          unlockScreenModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.shiftKey && (e.key === 'L' || e.key === 'l')) {
+            e.preventDefault();
+            if (state.lockRemainingSec > 0) {
+              unlockScreenModal();
+            } else {
+              state.teacherUnlockedAll = !state.teacherUnlockedAll;
+              renderHeader();
+            }
+            return;
+          }
+
+          if (state.lockRemainingSec > 0) return;
+
+          if (e.shiftKey && (e.key === 'F' || e.key === 'f')) {
+            e.preventDefault();
+            if (state.activePhase === 0) {
+              switchPhase(1);
+            } else {
+              loadNewProblem(state.activePhase);
+            }
+            return;
+          }
+
+          const isChoiceTask =
+            state.currentProblem &&
+            !state.problemSolved &&
+            ((state.activePhase === 1 && state.currentProblem.subtype !== 'fill_table') ||
+              (state.activePhase === 4 && state.currentProblem.subtype === 'debug_reason'));
+
+          if (isChoiceTask && ['1', '2', '3', '4'].includes(e.key)) {
+            const idx = Number(e.key) - 1;
+            if (state.currentProblem.choices[idx]) {
+              e.preventDefault();
+              handleChoiceSelection(idx);
+            }
+            return;
+          }
+
+          if (e.key === 'Enter' && state.activePhase !== 0) {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+              return;
+            }
+            e.preventDefault();
+            if (state.problemSolved) {
+              loadNewProblem(state.activePhase);
+            } else {
+              handleSubmitAnswer();
+            }
+          }
+        });
+      }
+
+      // Initialize app
+      buildMultiplicationTable();
+      setupGlobalControls();
+      renderHeader();
+      renderIntroSandbox();
+    })();
+  </script>
+</body>
+</html>
